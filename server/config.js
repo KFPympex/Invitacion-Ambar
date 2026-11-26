@@ -76,6 +76,11 @@ export function loadConfig(overrides = {}) {
     cloudinary,
     trustProxy,
     secureCookies: env.SECURE_COOKIES ? env.SECURE_COOKIES === 'true' : isProd,
+    // Auto-visita para que Render gratis no se duerma (solo en producción; KEEP_ALIVE=false lo apaga)
+    keepAliveUrl:
+      env.KEEP_ALIVE === 'false' || !isProd
+        ? ''
+        : (env.KEEP_ALIVE_URL || env.RENDER_EXTERNAL_URL || env.PUBLIC_URL || '').replace(/\/+$/, ''),
     now: overrides.now, // reloj inyectable (solo pruebas)
   };
 }

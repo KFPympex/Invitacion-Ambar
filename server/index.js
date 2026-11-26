@@ -1,5 +1,6 @@
 import { loadEnvFile, loadConfig } from './config.js';
 import { createApp } from './app.js';
+import { startKeepAlive } from './lib/keepalive.js';
 
 loadEnvFile();
 
@@ -20,7 +21,10 @@ const server = app.listen(cfg.port, cfg.host, () => {
   console.log(`  Almacenamiento de fotos: ${cfg.storageDriver}`);
 });
 
+const keepAlive = startKeepAlive({ url: cfg.keepAliveUrl });
+
 function shutdown() {
+  keepAlive.stop();
   server.close(() => {
     close();
     process.exit(0);

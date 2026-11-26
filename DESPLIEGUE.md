@@ -81,15 +81,25 @@ La base de datos en la nube empieza vacía: lo que configuraste en tu computador
 
 ## Paso 7 — Mantenerla despierta (importante)
 
-En el plan gratis, Render apaga el servidor tras 15 minutos sin visitas, y la siguiente visita tarda unos 50 segundos en cargar. Para evitarlo:
+En el plan gratis, Render apaga el servidor tras 15 minutos sin visitas, y la siguiente visita tarda unos 50 segundos en cargar.
+
+**La invitación ya se mantiene despierta sola.** En producción se visita a sí misma cada ~10 minutos usando la
+dirección que Render le da (`RENDER_EXTERNAL_URL`). En los *Logs* de Render verás al arrancar:
+`[keep-alive] activo: visita https://…/healthz cada ~10 min`. Si algún día quieres apagarlo, agrega la variable
+`KEEP_ALIVE=false`.
+
+**Respaldo recomendado** (por si Render reinicia el servidor y nadie entra en ese momento):
 
 1. Regístrate en https://cron-job.org (gratis).
 2. **Create cronjob**:
    - URL: `https://TU-DIRECCION.onrender.com/healthz`
    - Frecuencia: **cada 10 minutos**
-3. Guarda. Esta visita también mantiene activa la base de datos de Turso.
+   - En *Advanced*, sube el **timeout** al máximo (30 s), por si el servidor estaba despertando.
+3. Guarda y revisa de vez en cuando la pestaña **History**: si cron-job.org acumula muchos fallos, desactiva el trabajo.
 
-Las 750 horas gratis de Render al mes alcanzan para tenerla encendida todo el mes.
+Las 750 horas gratis de Render al mes alcanzan para tenerla encendida todo el mes (diciembre tiene 744 h), siempre
+que no tengas otros servicios gratis en la misma cuenta. Si necesitas que **nunca** tarde ni un segundo, la
+alternativa es el plan *Starter* de Render (unos 7 USD al mes), por ejemplo solo durante diciembre.
 
 ## Paso 8 — Probar antes de compartir
 

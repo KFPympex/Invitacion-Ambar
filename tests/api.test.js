@@ -537,3 +537,33 @@ test('secciones opcionales: ocultas por defecto, visibles al activarlas y valida
   const s = await admin('GET', '/api/admin/settings');
   assert.equal(s.data.settings.dressCode.text, 'Formal');
 });
+
+// ─────────────── Auto-visita para que Render gratis no se duerma ───────────────
+test('keep-alive: solo en producción y apagable con KEEP_ALIVE=false', () => {
+  const base = { ADMIN_PASSWORD: 'una-contraseña-larga', TURSO_DATABASE_URL: 'libsql://x.turso.io', TURSO_AUTH_TOKEN: 't' };
+  assert.equal(loadConfig({ ...base, NODE_ENV: 'development', RENDER_EXTERNAL_URL: 'https://x.onrender.com' }).keepAliveUrl, '');
+  assert.equal(loadConfig({ ...base, NODE_ENV: 'production', RENDER_EXTERNAL_URL: 'https://x.onrender.com/' }).keepAliveUrl, 'https://x.onrender.com');
+  assert.equal(loadConfig({ ...base, NODE_ENV: 'production', RENDER_EXTERNAL_URL: '', PUBLIC_URL: 'https://mi.dominio' }).keepAliveUrl, 'https://mi.dominio');
+  assert.equal(loadConfig({ ...base, NODE_ENV: 'production', RENDER_EXTERNAL_URL: 'https://x.onrender.com', KEEP_ALIVE: 'false' }).keepAliveUrl, '');
+});
+
+test('keep-alive: visita /healthz periódicamente y tolera fallos', async () => {
+  const { startKeepAlive } = await import('../server/lib/keepalive.js');
+  const calls = [];
+  let fail = true;
+  const fakeFetch = async (url) => {
+    calls.push(url);
+    if (fail) {
+      fail = false;
+      throw new Error('dormido');
+    }
+    return { ok: true };
+  };
+  const quiet = { log() {}, warn() {} };
+  const ka = startKeepAlive({ url: 'https://x.onrender.com/', intervalMs: 30, jitterMs: 0, fetchImpl: fakeFetch, logger: quiet });
+  await new Promise((r) => setTimeout(r, 1200)); // el mínimo entre visitas es 1 s
+  ka.stop();
+  assert.ok(calls.length >= 1);
+  assert.equal(calls[0], 'https://x.onrender.com/healthz');
+  assert.equal(startKeepAlive({ url: '' }).ping, undefined, 'sin URL no hace nada');
+});
