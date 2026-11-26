@@ -270,6 +270,7 @@ function fillSettings(data) {
 
   form.elements.dressEnabled.checked = !!s.dressCode?.enabled;
   form.elements.dressText.value = s.dressCode?.text || '';
+  form.elements.dressSwatch.checked = !!s.dressCode?.swatch;
   form.elements.giftsEnabled.checked = !!s.gifts?.enabled;
   form.elements.giftsTitle.value = s.gifts?.title || 'Mesa de regalos';
   form.elements.giftsText.value = s.gifts?.text || '';
@@ -305,7 +306,7 @@ form.addEventListener('submit', async (e) => {
     musicUrl: f.musicUrl.value.trim(),
     timeline: timeline.filter((t) => t.title.trim()),
     faq: faq.filter((q) => q.q.trim() && q.a.trim()),
-    dressCode: { enabled: f.dressEnabled.checked, text: f.dressText.value },
+    dressCode: { enabled: f.dressEnabled.checked, text: f.dressText.value, swatch: f.dressSwatch.checked },
     gifts: {
       enabled: f.giftsEnabled.checked,
       title: f.giftsTitle.value.trim() || 'Mesa de regalos',

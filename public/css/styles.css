@@ -772,3 +772,120 @@ dialog::backdrop { background: rgba(2, 8, 16, .78); backdrop-filter: blur(4px); 
 .godparent:last-child { border-bottom: 0; padding-bottom: .2rem; }
 @media (min-width: 700px) { .godparent:nth-last-child(2):nth-child(odd) { border-bottom: 0; } }
 #calendar-text::first-letter { text-transform: uppercase; }
+
+/* ═══════════════════════════════════════════════════════════════
+   REDISEÑO · monograma, fecha protagonista, franjas, constelación
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Legibilidad para todas las edades ── */
+:root { --muted: #bfcad6; }
+body { font-weight: 400; font-size: 1.0625rem; }
+.eyebrow { font-size: .76rem; }
+.field__help, .footer__note { font-size: .86rem; }
+.venue__date { font-size: .98rem; }
+.intro__hint { font-size: .84rem; }
+.dock__link { font-size: .66rem; }
+.timer__label { font-size: clamp(.62rem, 2.5vw, .74rem); }
+.hero__message, .intro__phrase { font-weight: 500; }
+.combo__artist, .song__artist, .photo__by { font-size: .86rem; }
+
+/* ── Monograma: «Á» abrazada por la luna creciente ── */
+.monogram { --s: 120px; position: relative; display: inline-block; width: var(--s); height: var(--s); flex: none; }
+.monogram__moon { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 calc(var(--s) * .1) rgba(220, 235, 250, .5)); }
+.monogram__letter {
+  position: absolute; left: 54%; top: 45%; transform: translate(-50%, -50%);
+  font-family: var(--f-script); font-size: calc(var(--s) * .74); line-height: 1; padding: .06em .16em .14em .1em;
+  background: var(--silver-grad); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45));
+}
+.monogram__star { position: absolute; right: 4%; top: 2%; width: calc(var(--s) * .12); height: calc(var(--s) * .12); fill: var(--silver-hi); animation: twinkle 3.6s ease-in-out infinite; }
+.monogram--hero { --s: clamp(112px, 31vw, 150px); margin-bottom: 1rem; cursor: pointer; animation: float 8s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
+.monogram--thanks { --s: 100px; display: block; margin: 0 auto 1rem; }
+.monogram--footer { --s: 58px; opacity: .9; }
+
+/* Sello del sobre con la inicial */
+.envelope__seal .envelope__seal-moon { position: absolute; width: 40px; height: 40px; fill: rgba(15, 78, 103, .2); }
+.envelope__seal-letter { position: relative; margin: 0 0 3px 5px; font-family: var(--f-script); font-size: 31px; line-height: 1; color: var(--moroccan); }
+
+/* ── Portada principal: la fecha es la protagonista ── */
+.hero__name { font-size: clamp(2.6rem, 11.5vw, 4.6rem); }
+.hero__place { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1rem; }
+.date-block { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 1.1rem; width: 100%; max-width: 430px; margin: 1.5rem auto 0; }
+.date-block__side {
+  padding: .6rem 0; font-size: .82rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--silver);
+  border-top: 1px solid rgba(201, 210, 219, .45); border-bottom: 1px solid rgba(201, 210, 219, .45);
+}
+.date-block__side:first-child { text-align: right; padding-right: .1rem; }
+.date-block__side:nth-child(3) { text-align: left; padding-left: .3rem; }
+.date-block__day {
+  font-family: var(--f-display); font-weight: 600; font-size: clamp(4.4rem, 20vw, 6.2rem); line-height: .9; padding: 0 .08em .06em;
+  font-variant-numeric: lining-nums; background: var(--silver-grad); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .35));
+}
+.date-block__year { grid-column: 1 / -1; margin-top: .55rem; font-family: var(--f-display); font-size: 1.4rem; font-weight: 500; letter-spacing: .14em; color: var(--pearl); font-variant-numeric: lining-nums; }
+@media (max-width: 360px) { .date-block { gap: 0 .6rem; } .date-block__side { font-size: .7rem; letter-spacing: .18em; } }
+
+/* ── Franjas Moroccan Blue (color del vestido) ── */
+.section--band { isolation: isolate; }
+.section--band::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); z-index: -1;
+  background:
+    radial-gradient(1.3px 1.3px at 8% 18%, rgba(255, 255, 255, .7), transparent 60%),
+    radial-gradient(1px 1px at 22% 72%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1.4px 1.4px at 46% 12%, rgba(255, 255, 255, .6), transparent 60%),
+    radial-gradient(1px 1px at 67% 84%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(1.3px 1.3px at 88% 30%, rgba(255, 255, 255, .65), transparent 60%),
+    radial-gradient(1px 1px at 94% 66%, rgba(255, 255, 255, .5), transparent 60%),
+    radial-gradient(70% 60% at 50% 0%, rgba(140, 195, 220, .22), transparent 70%),
+    linear-gradient(165deg, #1a7397 0%, #0f4e67 52%, #0b3d53 100%);
+  border-top: 1px solid rgba(230, 236, 242, .38);
+  border-bottom: 1px solid rgba(230, 236, 242, .38);
+  box-shadow: inset 0 60px 80px -60px rgba(3, 12, 23, .55), inset 0 -60px 80px -60px rgba(3, 12, 23, .55);
+}
+.section--band .panel { background: linear-gradient(160deg, rgba(4, 16, 29, .32), rgba(4, 16, 29, .55)); border-color: rgba(230, 236, 242, .28); }
+.section--band .section__head .muted { color: #dce6ef; }
+.section--band .divider span { background: linear-gradient(90deg, transparent, rgba(238, 242, 246, .85)); }
+
+/* ── Frases sobre el cielo ── */
+.sky-quote { max-width: 760px; margin: 0 auto; padding: clamp(2.2rem, 8vw, 4.5rem) 1.5rem; text-align: center; }
+.sky-quote p { margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 500; font-size: clamp(1.5rem, 5.8vw, 2.3rem); line-height: 1.35; color: var(--pearl); text-wrap: balance; }
+.sky-quote__star { display: block; width: 18px; height: 18px; margin: 0 auto 1rem; color: var(--silver-hi); animation: twinkle 3.2s ease-in-out infinite; }
+
+/* ── Programa como constelación ── */
+.timeline::before { width: 0; background: none; border-left: 1px dashed rgba(201, 210, 219, .5); }
+.timeline__item { gap: 1rem; padding: 0; }
+.timeline__dot { background: radial-gradient(circle, rgba(140, 195, 220, .32), transparent 68%); border: 0; color: var(--pearl); }
+.timeline__dot .icon { width: 20px; height: 20px; filter: drop-shadow(0 0 6px rgba(220, 235, 250, .8)); }
+.timeline__card { padding: .35rem 0 1.25rem; background: none; border: 0; border-radius: 0; border-bottom: 1px solid rgba(201, 210, 219, .1); }
+.timeline__item:last-child .timeline__card { border-bottom: 0; }
+.timeline__time {
+  margin: 0; font-family: var(--f-display); font-weight: 600; font-size: clamp(1.55rem, 6.4vw, 2rem); line-height: 1.1; font-variant-numeric: lining-nums;
+  background: var(--silver-grad); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.timeline__time--pending { font-size: 1rem; font-style: italic; font-weight: 500; background: none; color: var(--muted); }
+.timeline__title { margin-top: .2rem; font-size: 1.45rem; }
+.timeline__item.is-now .timeline__card { border-color: rgba(201, 210, 219, .1); box-shadow: none; }
+.timeline__item.is-now .timeline__dot { background: radial-gradient(circle, rgba(220, 235, 250, .6), transparent 70%); animation: pulse 2s infinite; }
+.chip--now { margin: 0 0 .3rem; }
+
+/* ── Fase lunar de la cuenta regresiva ── */
+.moonphase { width: 76px; height: 76px; margin: 0 auto .6rem; filter: drop-shadow(0 0 16px rgba(220, 235, 250, .35)); }
+.moonphase svg { width: 100%; height: 100%; }
+.moonphase__dark { fill: rgba(4, 16, 29, .85); stroke: rgba(201, 210, 219, .35); stroke-width: 1; }
+.moonphase__lit { fill: url(#g-moon); }
+.moonphase__caption { margin: 0 auto 1rem; max-width: 34ch; font-size: .9rem; font-style: italic; color: var(--muted); }
+.moonphase__caption:empty { display: none; }
+
+/* ── Muestra de color en vestimenta ── */
+.swatch { display: flex; align-items: center; gap: .85rem; margin-top: 1.2rem; padding: .7rem 1.2rem .7rem .7rem; border-radius: 999px; border: 1px solid rgba(201, 210, 219, .25); background: rgba(3, 12, 23, .4); text-align: left; }
+.swatch__chip {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a7da0, #0f4e67 60%, #0a3446);
+  box-shadow: 0 0 0 3px rgba(238, 242, 246, .85), 0 0 0 4px rgba(15, 78, 103, .6), 0 6px 16px rgba(0, 0, 0, .45);
+}
+.swatch__text { display: flex; flex-direction: column; line-height: 1.3; }
+.swatch__text strong { font-weight: 600; color: var(--pearl); }
+.swatch__text span { font-size: .86rem; color: var(--muted); }
+
+/* ── Lluvia de estrellas ── */
+.burst-star { position: fixed; z-index: 95; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none; color: #eef2f6; fill: currentColor; filter: drop-shadow(0 0 6px rgba(220, 235, 250, .9)); }

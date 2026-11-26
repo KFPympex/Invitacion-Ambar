@@ -4,7 +4,7 @@ import { EVENT, deriveTimes } from '../settings.js';
 import { TZ } from './time.js';
 import { baseUrl } from '../routes/public.js';
 
-const OG_IMAGE_VERSION = '2'; // súbelo al regenerar public/assets/og.jpg para que WhatsApp tome la nueva
+const OG_IMAGE_VERSION = '3'; // súbelo al regenerar public/assets/og.jpg para que WhatsApp tome la nueva
 
 const escapeAttr = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

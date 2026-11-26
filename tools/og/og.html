@@ -31,6 +31,12 @@
   .moon { position: relative; width: 104px; height: 104px; margin-bottom: 14px; }
   .moon::before { content: ''; position: absolute; inset: -55%; border-radius: 50%; background: radial-gradient(circle, rgba(205, 228, 246, .38), transparent 62%); }
   .moon svg { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 0 22px rgba(220, 235, 250, .55)); }
+  .mono { position: relative; width: 118px; height: 118px; margin-bottom: 10px; }
+  .mono::before { content: ''; position: absolute; inset: -45%; border-radius: 50%; background: radial-gradient(circle, rgba(205, 228, 246, .30), transparent 62%); }
+  .mono__moon { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 14px rgba(220, 235, 250, .55)); }
+  .mono__letter { position: absolute; left: 54%; top: 45%; transform: translate(-50%, -50%); font-family: 'Pinyon Script', cursive; font-size: 87px; line-height: 1; padding: .06em .16em .14em .1em;
+    background: linear-gradient(105deg, #9aa6b2 0%, #f6f8fa 30%, #c3ccd5 50%, #ffffff 64%, #a9b4bf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mono__star { position: absolute; right: 4%; top: 2%; width: 14px; height: 14px; fill: #eef2f6; }
   .eyebrow { font-size: 17px; font-weight: 600; letter-spacing: .42em; padding-left: .42em; color: #c9d2db; text-transform: uppercase; }
   .xv { margin-top: 12px; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 40px; letter-spacing: .4em; padding-left: .4em; text-transform: uppercase; }
   .name {
@@ -50,6 +56,8 @@
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <radialGradient id="gm" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#dfe6ed"/><stop offset="1" stop-color="#9eabb8"/></radialGradient>
+      <mask id="m-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="59" cy="41" r="41" fill="#000"/></mask>
+      <symbol id="crescent" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#gm)" mask="url(#m-crescent)"/></symbol>
       <symbol id="sp" viewBox="0 0 24 24"><path d="M12 1.5l1.9 7.3 7.6 3.2-7.6 3.2L12 22.5l-1.9-7.3L2.5 12l7.6-3.2z"/></symbol>
     </defs>
   </svg>
@@ -61,7 +69,7 @@
     <span class="corner c4"><svg><use href="#sp"/></svg></span>
   </div>
   <div class="content">
-    <div class="moon"><svg viewBox="0 0 24 24"><path fill="url(#gm)" d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></div>
+    <div class="mono"><svg class="mono__moon" viewBox="0 0 100 100"><use href="#crescent"/></svg><span class="mono__letter">Á</span><svg class="mono__star" viewBox="0 0 24 24"><use href="#sp"/></svg></div>
     <div class="eyebrow">Una noche bajo las estrellas</div>
     <div class="xv">Mis XV Años</div>
     <div class="name">Ámbar Azul Muñoz Lira</div>

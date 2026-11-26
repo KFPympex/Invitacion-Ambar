@@ -1,5 +1,6 @@
 import { $, h, icon, setFieldError, clearErrors, liveClearErrors, setBusy } from './dom.js';
 import { api } from './api.js';
+import { starBurst } from './fx.js';
 
 /**
  * Sugerencias musicales con buscador (catálogo público de Deezer) y captura manual.
@@ -226,6 +227,7 @@ export function initSongs() {
       form.elements.artist.value = '';
       resetChoice(false);
       loadTop();
+      starBurst(btn, { count: 14, spread: 110 });
     } catch (err) {
       $('#song-error').textContent = err.message;
     } finally {

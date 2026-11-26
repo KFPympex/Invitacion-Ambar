@@ -5,7 +5,7 @@
  */
 export function startSky(canvas, { reducedMotion = false } = {}) {
   const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+  if (!ctx) return { shootingStar() {} };
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let w = 0, h = 0, stars = [], dust = [], meteors = [], raf = 0, last = 0, nextMeteor = 3000;
 
@@ -122,7 +122,16 @@ export function startSky(canvas, { reducedMotion = false } = {}) {
   });
   resize();
 
-  if (reducedMotion) return;
+  const api = {
+    /** Estrella fugaz a pedido (detalle escondido al tocar el monograma). */
+    shootingStar() {
+      if (reducedMotion) return;
+      spawnMeteor();
+      if (Math.random() < 0.6) setTimeout(spawnMeteor, 350);
+    },
+  };
+
+  if (reducedMotion) return api;
   raf = requestAnimationFrame(step);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) cancelAnimationFrame(raf);
@@ -131,4 +140,5 @@ export function startSky(canvas, { reducedMotion = false } = {}) {
       raf = requestAnimationFrame(step);
     }
   });
+  return api;
 }

@@ -518,7 +518,7 @@ test('secciones opcionales: ocultas por defecto, visibles al activarlas y valida
 
   const ok = await admin('PUT', '/api/admin/settings', {
     body: {
-      dressCode: { enabled: true, text: 'Formal' },
+      dressCode: { enabled: true, text: 'Formal', swatch: true },
       gifts: { enabled: true, title: 'Mesa de regalos', text: '', items: [{ label: 'Tienda X', detail: '12345', url: 'https://ejemplo.com/mesa' }] },
       godparents: { enabled: true, list: [{ role: 'Padrinos de velación', names: 'Nombre Uno y Nombre Dos' }, { role: '', names: 'sin tipo' }] },
     },
@@ -526,6 +526,7 @@ test('secciones opcionales: ocultas por defecto, visibles al activarlas y valida
   assert.equal(ok.status, 200);
   cfg = await req('GET', '/api/config');
   assert.equal(cfg.data.sections.dressCode.text, 'Formal');
+  assert.equal(cfg.data.sections.dressCode.swatch, true);
   assert.equal(cfg.data.sections.gifts.items[0].detail, '12345');
   assert.equal(cfg.data.sections.godparents.list.length, 1, 'descarta filas incompletas');
 

@@ -1,5 +1,6 @@
 import { $, store, setFieldError, clearErrors, liveClearErrors, setBusy, toast } from './dom.js';
 import { api } from './api.js';
+import { starBurst } from './fx.js';
 
 const RSVP_KEY = 'xv_rsvp';
 
@@ -146,6 +147,7 @@ export function initRsvp(app) {
       const record = { ...res.rsvp, editToken: res.editToken, inviteCode: app.config.guest?.code || null };
       store.set(RSVP_KEY, record);
       showDone(record);
+      if (record.attending) requestAnimationFrame(() => starBurst($('#rsvp-done .success__icon')));
       done.focus();
       toast(res.updated ? 'Tu respuesta se actualizó ✦' : '¡Confirmación recibida! ✦');
     } catch (err) {

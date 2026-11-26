@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS = {
   uploadsEnabled: true,
   songsMode: 'open', // 'open' (desde ya hasta el fin) | 'eventDay' (solo el día del evento) | 'closed'
   // Secciones opcionales: vacías y desactivadas hasta que la familia las llene en el panel
-  dressCode: { enabled: false, text: '' },
+  dressCode: { enabled: false, text: '', swatch: false },
   gifts: { enabled: false, title: 'Mesa de regalos', text: '', items: [] }, // items: { label, detail, url }
   godparents: { enabled: false, list: [] }, // list: { role, names }
   timeline: [
@@ -169,7 +169,7 @@ export function publicSections(s) {
   const g = s.gifts || {};
   const gp = s.godparents || {};
   return {
-    dressCode: d.enabled && d.text ? { text: d.text } : null,
+    dressCode: d.enabled && d.text ? { text: d.text, swatch: !!d.swatch } : null,
     gifts: g.enabled && (g.text || g.items?.length) ? { title: g.title || 'Mesa de regalos', text: g.text, items: g.items || [] } : null,
     godparents: gp.enabled && gp.list?.length ? { list: gp.list } : null,
   };
@@ -223,7 +223,11 @@ export function validateSettingsPatch(body) {
   if ('uploadsEnabled' in body) p.uploadsEnabled = bool(body.uploadsEnabled, 'Subida de fotos');
   if ('dressCode' in body) {
     const d = body.dressCode || {};
-    p.dressCode = { enabled: bool(d.enabled, 'Vestimenta'), text: text(d.text, 'Código de vestimenta', 500, true) };
+    p.dressCode = {
+      enabled: bool(d.enabled, 'Vestimenta'),
+      text: text(d.text, 'Código de vestimenta', 500, true),
+      swatch: d.swatch === undefined ? false : bool(d.swatch, 'Muestra de color'),
+    };
   }
   if ('gifts' in body) {
     const g = body.gifts || {};

@@ -1,4 +1,4 @@
-import { $, $$, h, icon, toast, store, prefersReducedMotion, formatLongDate, formatTime, formatHHMM, splitDuration, pad } from './dom.js';
+import { $, $$, h, icon, toast, store, TZ, prefersReducedMotion, formatLongDate, formatTime, formatHHMM, splitDuration, pad } from './dom.js';
 import { api } from './api.js';
 import { computeState } from './state.js';
 import { startSky } from './sky.js';
@@ -6,6 +6,7 @@ import { createMusic } from './music.js';
 import { initRsvp } from './forms.js';
 import { initSongs } from './songs.js';
 import { initGallery } from './gallery.js';
+import { starBurst } from './fx.js';
 
 document.documentElement.classList.add('js');
 
@@ -25,7 +26,38 @@ const app = {
 };
 
 // ───────── Cielo y animaciones de entrada ─────────
-startSky($('#sky'), { reducedMotion: prefersReducedMotion() });
+const sky = startSky($('#sky'), { reducedMotion: prefersReducedMotion() });
+
+// Detalle escondido: al tocar el monograma de la portada caen estrellas fugaces
+$('#hero-monogram')?.addEventListener('click', (e) => {
+  starBurst(e.currentTarget, { count: 16, spread: 120 });
+  sky?.shootingStar();
+});
+
+// ───────── Fase lunar: la luna se llena conforme se acerca la noche ─────────
+const LUNAR_DAYS = 29.5;
+let lastIllum = null;
+function moonPath(k) {
+  // k = fracción iluminada (0 → luna nueva, 1 → luna llena), creciente iluminada a la derecha
+  const r = 44, cx = 50, cy = 50;
+  if (k >= 0.995) return `M${cx},${cy - r} A${r},${r} 0 1,1 ${cx},${cy + r} A${r},${r} 0 1,1 ${cx},${cy - r} Z`;
+  const rx = Math.abs(1 - 2 * k) * r;
+  return `M${cx},${cy - r} A${r},${r} 0 0,1 ${cx},${cy + r} A${rx.toFixed(2)},${r} 0 0,${k < 0.5 ? 0 : 1} ${cx},${cy - r} Z`;
+}
+function updateMoonPhase(state) {
+  const days = state.msToStart / 86400e3;
+  const k = state.phase === 'today' ? 1 : Math.min(0.97, Math.max(0.14, 1 - days / LUNAR_DAYS));
+  const rounded = Math.round(k * 100) / 100;
+  if (rounded === lastIllum) return;
+  lastIllum = rounded;
+  $('#moonphase-lit').setAttribute('d', moonPath(rounded));
+  $('#moonphase-caption').textContent =
+    state.phase === 'today'
+      ? 'La luna está llena: hoy es la noche.'
+      : days > LUNAR_DAYS
+        ? 'Cada noche la luna crecerá un poco más, hasta llenarse el gran día.'
+        : 'La luna se va llenando: estará completa la noche de la fiesta.';
+}
 
 const revealer =
   'IntersectionObserver' in window
@@ -139,6 +171,26 @@ function renderTexts(cfg) {
   const ev = cfg.event;
   const dateText = ev.eventStart ? formatLongDate(ev.eventStart) : '';
   $('#hero-date').textContent = dateText || 'Fecha por anunciar';
+
+  // Fecha protagonista: SÁBADO | 26 | DICIEMBRE · 2026 · 1:00 PM
+  const block = $('#date-block');
+  if (ev.eventStart) {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('es-MX', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        .formatToParts(new Date(ev.eventStart))
+        .map((p) => [p.type, p.value]),
+    );
+    $('#date-weekday').textContent = parts.weekday;
+    $('#date-day').textContent = parts.day;
+    $('#date-month').textContent = parts.month;
+    $('#date-year').textContent = `${parts.year} · ${formatTime(ev.eventStart)}`;
+    block.setAttribute('aria-label', `${dateText}, ${formatTime(ev.eventStart)}`);
+    block.hidden = false;
+    $('#hero-date').hidden = true;
+  } else {
+    block.hidden = true;
+    $('#hero-date').hidden = false;
+  }
   $$('[data-bind="eventDateLong"]').forEach((el) => (el.textContent = dateText));
   $('#countdown-date').textContent = ev.eventStart ? `${dateText} · ${formatTime(ev.eventStart)}` : '';
 
@@ -168,8 +220,8 @@ function renderTimeline(cfg) {
           'div',
           { class: 'timeline__card' },
           item.time
-            ? h('span', { class: 'chip' }, formatHHMM(item.time))
-            : h('span', { class: 'chip chip--pending' }, icon('clock', 'icon icon--sm'), 'Horario por definir'),
+            ? h('p', { class: 'timeline__time' }, formatHHMM(item.time))
+            : h('p', { class: 'timeline__time timeline__time--pending' }, 'Horario por definir'),
           h('h3', { class: 'timeline__title' }, item.title),
           item.detail ? h('p', { class: 'timeline__detail' }, item.detail) : null,
         ),
@@ -220,6 +272,7 @@ function renderSections(cfg) {
   $('#informacion').hidden = !dress && !gifts;
   $('#dress-card').hidden = !dress;
   $('#dress-text').textContent = dress?.text || '';
+  $('#dress-swatch').hidden = !dress?.swatch;
 
   $('#gifts-card').hidden = !gifts;
   if (gifts) {
@@ -347,6 +400,7 @@ function tick() {
     }
   }
   gallery.tick(state);
+  if (state.phase === 'before' || state.phase === 'today') updateMoonPhase(state);
   if (state.phase === 'live' && Date.now() % 60000 < 1000) highlightTimeline('live');
 }
 

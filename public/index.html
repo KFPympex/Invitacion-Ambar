@@ -43,7 +43,12 @@
       <radialGradient id="g-moon" cx=".35" cy=".35" r=".8">
         <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dfe6ed"/><stop offset="1" stop-color="#9eabb8"/>
       </radialGradient>
+      <!-- Luna creciente delgada del monograma -->
+      <mask id="m-crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+        <rect width="100" height="100" fill="#fff"/><circle cx="59" cy="41" r="41" fill="#000"/>
+      </mask>
     </defs>
+    <symbol id="i-crescent" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="url(#g-moon)" mask="url(#m-crescent)"/></symbol>
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5l1.9 7.3 7.6 3.2-7.6 3.2L12 22.5l-1.9-7.3L2.5 12l7.6-3.2z"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.6l2.8 6 6.6.8-4.9 4.5 1.3 6.5L12 17.2l-5.8 3.2 1.3-6.5L2.6 9.4l6.6-.8z"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></symbol>
@@ -110,7 +115,8 @@
         <div class="envelope__front"></div>
         <div class="envelope__flap"></div>
         <div class="envelope__seal">
-          <svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+          <svg class="envelope__seal-moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+          <span class="envelope__seal-letter">Á</span>
         </div>
       </div>
 
@@ -153,15 +159,24 @@
           </g>
         </svg>
       </div>
-      <div class="hero__moon reveal" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><use href="#i-moon" fill="url(#g-moon)" x="10" y="10" width="100" height="100"/></svg>
+      <div class="monogram monogram--hero reveal" id="hero-monogram" aria-hidden="true">
+        <svg class="monogram__moon" viewBox="0 0 100 100"><use href="#i-crescent"/></svg>
+        <span class="monogram__letter">Á</span>
+        <svg class="monogram__star" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg>
       </div>
-      <p class="eyebrow reveal">Una noche bajo las estrellas</p>
+      <p class="eyebrow reveal">Te invito a celebrar</p>
       <h2 class="hero__xv reveal">Mis XV Años</h2>
       <p class="hero__name script silver-text reveal">Ámbar Azul Muñoz Lira</p>
-      <div class="divider reveal" aria-hidden="true"><span></span><svg class="icon"><use href="#i-sparkle"/></svg><span></span></div>
+
+      <!-- Fecha protagonista (se llena desde el panel) -->
+      <div class="date-block reveal" id="date-block" role="group" hidden>
+        <span class="date-block__side" id="date-weekday" aria-hidden="true"></span>
+        <span class="date-block__day" id="date-day" aria-hidden="true"></span>
+        <span class="date-block__side" id="date-month" aria-hidden="true"></span>
+        <span class="date-block__year" id="date-year" aria-hidden="true"></span>
+      </div>
       <p class="hero__date reveal" id="hero-date">Fecha por anunciar</p>
-      <p class="hero__place reveal">Tasquillo, Hidalgo</p>
+      <p class="hero__place reveal"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg> Tasquillo, Hidalgo</p>
       <p class="hero__message reveal" data-text="invitationMessage">Con la bendición de Dios y el amor de mis papás, tengo el honor de invitarte a celebrar conmigo una noche muy especial: mis quince años.</p>
       <div class="parents reveal">
         <p class="eyebrow">Mis papás</p>
@@ -185,6 +200,13 @@
           <p class="muted">Guarda esta invitación: aquí verás la cuenta regresiva en cuanto la fecha quede confirmada.</p>
         </div>
         <div data-phases="before today">
+          <div class="moonphase" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <circle class="moonphase__dark" cx="50" cy="50" r="44"/>
+              <path class="moonphase__lit" id="moonphase-lit" d=""/>
+            </svg>
+          </div>
+          <p class="moonphase__caption" id="moonphase-caption"></p>
           <p class="eyebrow" data-phases="before">Faltan</p>
           <p class="eyebrow eyebrow--bright" data-phases="today">¡Hoy es el gran día!</p>
           <div class="timer" role="timer" aria-live="off" aria-label="Tiempo restante para la ceremonia">
@@ -251,6 +273,11 @@
       </div>
     </section>
 
+    <aside class="sky-quote reveal" aria-label="Frase">
+      <svg class="icon sky-quote__star" aria-hidden="true"><use href="#i-sparkle"/></svg>
+      <p>Cada estrella guarda un deseo; esta noche, el mío es compartirla contigo.</p>
+    </aside>
+
     <!-- ═════════════ PROGRAMA ═════════════ -->
     <section id="programa" class="section" aria-labelledby="programa-title">
       <header class="section__head reveal">
@@ -262,7 +289,7 @@
     </section>
 
     <!-- ═════════════ PADRINOS (opcional, se activa en el panel) ═════════════ -->
-    <section id="padrinos" class="section" aria-labelledby="padrinos-title" hidden>
+    <section id="padrinos" class="section section--band" aria-labelledby="padrinos-title" hidden>
       <header class="section__head reveal">
         <p class="eyebrow">Con todo mi cariño</p>
         <h2 class="section__title" id="padrinos-title">Mis padrinos</h2>
@@ -285,6 +312,10 @@
           <div class="venue__icon"><svg class="icon" aria-hidden="true"><use href="#i-hanger"/></svg></div>
           <h3 class="extra__title">Código de vestimenta</h3>
           <p class="info-card__text" id="dress-text"></p>
+          <div class="swatch" id="dress-swatch" hidden>
+            <span class="swatch__chip" aria-hidden="true"></span>
+            <span class="swatch__text"><strong>Moroccan Blue</strong><span>Color reservado para la quinceañera</span></span>
+          </div>
         </article>
         <article class="panel info-card reveal" id="gifts-card" hidden>
           <div class="venue__icon"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></div>
@@ -296,7 +327,7 @@
     </section>
 
     <!-- ═════════════ RSVP ═════════════ -->
-    <section id="confirmar" class="section" aria-labelledby="rsvp-title" data-phases="pending before today">
+    <section id="confirmar" class="section section--band" aria-labelledby="rsvp-title" data-phases="pending before today">
       <header class="section__head reveal">
         <p class="eyebrow">RSVP</p>
         <h2 class="section__title" id="rsvp-title">Confirma tu asistencia</h2>
@@ -441,6 +472,11 @@
       </div>
     </section>
 
+    <aside class="sky-quote reveal" aria-label="Frase">
+      <svg class="icon sky-quote__star" aria-hidden="true"><use href="#i-sparkle"/></svg>
+      <p>Las noches más bonitas se quedan en los recuerdos.</p>
+    </aside>
+
     <!-- ═════════════ GALERÍA ═════════════ -->
     <section id="galeria" class="section" aria-labelledby="gallery-title">
       <header class="section__head reveal">
@@ -524,7 +560,11 @@
     <!-- ═════════════ AGRADECIMIENTO ═════════════ -->
     <section id="gracias" class="section section--thanks" aria-labelledby="thanks-title">
       <div class="thanks reveal">
-        <svg class="thanks__moon" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-moon" fill="url(#g-moon)" x="10" y="10" width="100" height="100"/></svg>
+        <div class="monogram monogram--thanks" aria-hidden="true">
+          <svg class="monogram__moon" viewBox="0 0 100 100"><use href="#i-crescent"/></svg>
+          <span class="monogram__letter">Á</span>
+          <svg class="monogram__star" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg>
+        </div>
         <h2 class="section__title" id="thanks-title">Gracias</h2>
         <p class="thanks__text" data-text="thanksMessage">Gracias por acompañarme en esta noche bajo las estrellas.</p>
         <p class="script silver-text thanks__sign">Ámbar</p>
@@ -532,6 +572,10 @@
     </section>
 
     <footer class="footer">
+      <div class="monogram monogram--footer" aria-hidden="true">
+        <svg class="monogram__moon" viewBox="0 0 100 100"><use href="#i-crescent"/></svg>
+        <span class="monogram__letter">Á</span>
+      </div>
       <button type="button" class="btn btn--ghost" id="back-top"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Regresar al inicio</button>
       <p class="footer__note">Mis XV Años · Ámbar Azul Muñoz Lira · Tasquillo, Hidalgo</p>
     </footer>
