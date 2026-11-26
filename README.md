@@ -114,7 +114,7 @@ Guía completa en **[DESPLIEGUE.md](DESPLIEGUE.md)**. En resumen:
   por eso en producción la aplicación se niega a arrancar sin Turso (salvo `ALLOW_LOCAL_DB=true` en un servidor con disco).
 - **Cloudinary** guarda las fotos (`STORAGE_DRIVER=cloudinary`).
 - `PUBLIC_URL` debe ser la dirección pública final (código QR, calendario y enlaces personalizados).
-- En producción la app se visita sola cada ~10 min (`RENDER_EXTERNAL_URL`) para que Render gratis no se duerma; `KEEP_ALIVE=false` lo apaga. Un ping externo (cron-job.org) sirve de respaldo.
+- **Panel → Evento → Servidor:** encender (ahora o desde una fecha) la auto-visita cada ~10 min que evita que Render gratis se duerma; se apaga sola 7 días después de la fiesta. Viene apagada para ahorrar horas. `KEEP_ALIVE=false` la desactiva por completo.
 
 ## 7. Seguridad y privacidad
 

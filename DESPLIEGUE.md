@@ -83,12 +83,17 @@ La base de datos en la nube empieza vacía: lo que configuraste en tu computador
 
 En el plan gratis, Render apaga el servidor tras 15 minutos sin visitas, y la siguiente visita tarda unos 50 segundos en cargar.
 
-**La invitación ya se mantiene despierta sola.** En producción se visita a sí misma cada ~10 minutos usando la
-dirección que Render le da (`RENDER_EXTERNAL_URL`). En los *Logs* de Render verás al arrancar:
-`[keep-alive] activo: visita https://…/healthz cada ~10 min`. Si algún día quieres apagarlo, agrega la variable
-`KEEP_ALIVE=false`.
+**La invitación puede mantenerse despierta sola**, y tú decides cuándo, desde **Panel → Evento → Servidor (Render gratis)**:
 
-**Respaldo recomendado** (por si Render reinicia el servidor y nadie entra en ese momento):
+- **Mantener despierta ahora:** enciéndelo cuando empieces a repartir las invitaciones.
+- **O encenderla automáticamente a partir de** una fecha (se activa con la primera visita de ese día).
+- **Dejar de mantenerla despierta 7 días después de la fiesta** (activado por defecto) para no gastar horas después.
+
+Viene **apagado**, para ahorrar horas mientras preparas todo. Cuando está encendido, el servidor se visita a sí mismo
+cada ~10 minutos usando la dirección que Render le da (`RENDER_EXTERNAL_URL`). En **Resumen** del panel verás si está
+encendido o en pausa. La variable `KEEP_ALIVE=false` en Render lo desactiva por completo.
+
+**Respaldo recomendado ya con las invitaciones repartidas** (por si Render reinicia el servidor y nadie entra en ese momento). Mientras quieras ahorrar horas, deja este trabajo pausado:
 
 1. Regístrate en https://cron-job.org (gratis).
 2. **Create cronjob**:

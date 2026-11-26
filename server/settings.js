@@ -47,6 +47,8 @@ export const DEFAULT_SETTINGS = {
   dressCode: { enabled: false, text: '', swatch: false },
   gifts: { enabled: false, title: 'Mesa de regalos', text: '', items: [] }, // items: { label, detail, url }
   godparents: { enabled: false, list: [] }, // list: { role, names }
+  // Mantener despierto el servidor en Render gratis (gasta horas gratuitas). Apagado hasta repartir invitaciones.
+  keepAwake: { enabled: false, from: null, stopAfterEvent: true },
   timeline: [
     { id: 't1', time: '13:00', title: 'Ceremonia religiosa', detail: 'Parroquia de San Bernardino de Siena, Tasquillo, Hidalgo' },
     { id: 't2', time: null, title: 'Recepción', detail: 'Salón La Cueva, Tasquillo, Hidalgo' },
@@ -175,6 +177,22 @@ export function publicSections(s) {
   };
 }
 
+/**
+ * ¿Debe el servidor mantenerse despierto ahora?
+ *  - Encendido a mano, o automáticamente desde la fecha «from» (00:00, hora de México).
+ *  - Si stopAfterEvent, se apaga solo 7 días después de que termina la fiesta.
+ */
+export function keepAwakeStatus(s, now) {
+  const k = s.keepAwake || {};
+  const times = deriveTimes(s);
+  const fromMs = k.from ? zonedToUtc(k.from, '00:00') : null;
+  const stopMs = k.stopAfterEvent && times.eventEnd ? Date.parse(times.eventEnd) + 7 * 86400e3 : null;
+  if (stopMs && now >= stopMs) return { active: false, reason: 'afterEvent', fromMs, stopMs };
+  if (k.enabled) return { active: true, reason: 'manual', fromMs, stopMs };
+  if (fromMs && now >= fromMs) return { active: true, reason: 'scheduled', fromMs, stopMs };
+  return { active: false, reason: fromMs ? 'waiting' : 'off', fromMs, stopMs };
+}
+
 export function rsvpDeadlineMs(s) {
   return s.rsvpDeadline ? zonedToUtc(s.rsvpDeadline, '23:59') + 59_999 : null;
 }
@@ -253,6 +271,14 @@ export function validateSettingsPatch(body) {
       list: gp.list
         .map((it, i) => ({ role: text(it?.role, `Padrinos ${i + 1}`, 60), names: text(it?.names, `Nombres ${i + 1}`, 160) }))
         .filter((it) => it.role && it.names),
+    };
+  }
+  if ('keepAwake' in body) {
+    const k = body.keepAwake || {};
+    p.keepAwake = {
+      enabled: bool(k.enabled, 'Mantener despierta'),
+      from: dateOrNull(k.from ?? null, 'Activar a partir de'),
+      stopAfterEvent: k.stopAfterEvent === undefined ? true : bool(k.stopAfterEvent, 'Apagar después del evento'),
     };
   }
   if ('songsMode' in body) {

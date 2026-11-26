@@ -178,6 +178,17 @@
             <ol class="editor" id="faq-editor"></ol>
           </div>
 
+          <div class="card" id="keepawake-card">
+            <h2 class="h2">Servidor (Render gratis)</h2>
+            <p class="muted">Mantenerla despierta evita la espera de hasta ~1 minuto al abrir la invitación, pero gasta horas gratuitas de Render (750 h al mes). Enciéndelo cuando empieces a repartir las invitaciones.</p>
+            <p class="keepawake-status" id="keepawake-status"></p>
+            <div class="form-grid">
+              <label class="switch"><input type="checkbox" name="keepAwakeEnabled"><span>Mantener despierta ahora (sin esperas)</span></label>
+              <label class="field"><span>O encenderla automáticamente a partir de <small>(opcional)</small></span><input type="date" name="keepAwakeFrom"></label>
+              <label class="switch"><input type="checkbox" name="keepAwakeStop"><span>Dejar de mantenerla despierta 7 días después de la fiesta</span></label>
+            </div>
+          </div>
+
           <div class="savebar">
             <p class="error" id="settings-error" role="alert"></p>
             <button type="submit" class="btn btn--primary">Guardar cambios</button>

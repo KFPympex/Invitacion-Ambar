@@ -567,3 +567,56 @@ test('keep-alive: visita /healthz periódicamente y tolera fallos', async () => 
   assert.equal(calls[0], 'https://x.onrender.com/healthz');
   assert.equal(startKeepAlive({ url: '' }).ping, undefined, 'sin URL no hace nada');
 });
+
+// ─────────────── Mantener despierto: control desde el panel ───────────────
+test('mantener despierta: apagado por defecto, manual, programado y se apaga tras la fiesta', async () => {
+  const { keepAwakeStatus, DEFAULT_SETTINGS } = await import('../server/settings.js');
+  const s = structuredClone(DEFAULT_SETTINGS);
+  s.eventDate = '2026-12-26';
+  const nov = Date.parse('2026-11-27T18:00:00Z');
+  assert.equal(keepAwakeStatus(s, nov).active, false, 'apagado por defecto (ahorra horas)');
+
+  s.keepAwake = { enabled: false, from: '2026-12-01', stopAfterEvent: true };
+  assert.equal(keepAwakeStatus(s, nov).reason, 'waiting');
+  assert.equal(keepAwakeStatus(s, Date.parse('2026-12-01T06:00:00Z')).active, true, 'se enciende a las 00:00 de México');
+  assert.equal(keepAwakeStatus(s, Date.parse('2026-12-01T05:59:00Z')).active, false);
+
+  s.keepAwake = { enabled: true, from: null, stopAfterEvent: true };
+  assert.equal(keepAwakeStatus(s, nov).active, true);
+  assert.equal(keepAwakeStatus(s, Date.parse('2027-01-02T08:00:00Z')).active, true, 'aún dentro de los 7 días');
+  assert.equal(keepAwakeStatus(s, Date.parse('2027-01-03T08:00:00Z')).reason, 'afterEvent');
+  s.keepAwake.stopAfterEvent = false;
+  assert.equal(keepAwakeStatus(s, Date.parse('2027-02-01T00:00:00Z')).active, true);
+});
+
+test('mantener despierta: se guarda desde el panel con validación', async () => {
+  const login = await req('POST', '/api/admin/login', { body: { password: PASSWORD } });
+  adminCookie = login.headers.get('set-cookie').split(';')[0];
+  const bad = await admin('PUT', '/api/admin/settings', { body: { keepAwake: { enabled: true, from: '2026-13-01' } } });
+  assert.equal(bad.status, 400);
+  const ok = await admin('PUT', '/api/admin/settings', { body: { keepAwake: { enabled: false, from: '2026-12-01', stopAfterEvent: true } } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.keepAwake.available, false, 'en pruebas/desarrollo no hay auto-visita');
+  const stats = await admin('GET', '/api/admin/stats');
+  assert.equal(stats.data.keepAwake.reason, 'waiting');
+});
+
+test('keep-alive: en pausa no visita y al encender sí', async () => {
+  const { startKeepAlive } = await import('../server/lib/keepalive.js');
+  let on = false;
+  const calls = [];
+  const ka = startKeepAlive({
+    url: 'https://x.onrender.com',
+    intervalMs: 10,
+    jitterMs: 0,
+    fetchImpl: async (u) => (calls.push(u), { ok: true }),
+    logger: { log() {}, warn() {} },
+    shouldPing: async () => on,
+  });
+  await new Promise((r) => setTimeout(r, 1150));
+  assert.equal(calls.length, 0, 'en pausa no visita');
+  on = true;
+  await new Promise((r) => setTimeout(r, 1100));
+  ka.stop();
+  assert.ok(calls.length >= 1, 'encendido sí visita');
+});

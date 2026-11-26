@@ -172,3 +172,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 .editor__row--pair { grid-template-columns: 1fr 1.4fr auto; }
 .editor__row--gift { grid-template-columns: 1fr 1.2fr 1.2fr auto; }
 @media (max-width: 720px) { .editor__row--pair, .editor__row--gift { grid-template-columns: 1fr; } }
+.keepawake-status, .keepawake-line { margin: .4rem 0 .9rem; padding: .6rem .8rem; border-radius: 10px; font-size: .88rem; border: 1px solid rgba(244, 210, 122, .35); background: rgba(244, 210, 122, .08); color: var(--warn); }
+.keepawake-status:empty { display: none; }
+.keepawake-status.is-on, .keepawake-line.is-on { border-color: rgba(143, 224, 189, .4); background: rgba(143, 224, 189, .1); color: var(--ok); }
+.keepawake-line { flex-basis: 100%; margin: 0; }
+.keepawake-line strong { color: inherit; }

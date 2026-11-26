@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import express from 'express';
-import { deriveTimes, validateSettingsPatch, timelineWithInstants } from '../settings.js';
+import { deriveTimes, validateSettingsPatch, timelineWithInstants, keepAwakeStatus } from '../settings.js';
 import { computeState } from '../../public/js/state.js';
 import { HttpError, requireText, toCsv } from '../lib/validate.js';
 import { removePhotoFiles, baseUrl } from './public.js';
@@ -80,8 +80,11 @@ export function adminRouter(ctx, limit) {
   r.get('/me', (req, res) => res.json({ ok: true, storage: storage.name, database: db.remote ? 'turso' : 'local' }));
 
   // ───────── Estadísticas ─────────
+  const keepAwakeInfo = (s) => ({ ...keepAwakeStatus(s, ctx.now()), available: !!ctx.cfg.keepAliveUrl });
+
   r.get('/stats', async (req, res) => {
-    const times = deriveTimes(await settings.all());
+    const s = await settings.all();
+    const times = deriveTimes(s);
     const [rsvp, guests, songs, photos, recent] = await Promise.all([
       db.get(SQL.statsRsvp),
       db.get(SQL.statsGuests),
@@ -89,13 +92,13 @@ export function adminRouter(ctx, limit) {
       db.get(SQL.statsPhotos),
       db.all(SQL.recentRsvp),
     ]);
-    res.json({ rsvp, guests, songs, photos, recent, state: computeState(times, ctx.now()), times });
+    res.json({ rsvp, guests, songs, photos, recent, state: computeState(times, ctx.now()), times, keepAwake: keepAwakeInfo(s) });
   });
 
   // ───────── Configuración del evento ─────────
   r.get('/settings', async (req, res) => {
     const s = await settings.all();
-    res.json({ settings: s, times: deriveTimes(s), timeline: timelineWithInstants(s), publicUrl: baseUrl(ctx, req) });
+    res.json({ settings: s, times: deriveTimes(s), timeline: timelineWithInstants(s), publicUrl: baseUrl(ctx, req), keepAwake: keepAwakeInfo(s) });
   });
 
   r.put('/settings', async (req, res) => {
@@ -108,7 +111,7 @@ export function adminRouter(ctx, limit) {
       throw new HttpError(400, 'La hora de cierre debe ser posterior al inicio del evento.');
     }
     const s = await settings.update(patch);
-    res.json({ settings: s, times: deriveTimes(s), timeline: timelineWithInstants(s) });
+    res.json({ settings: s, times: deriveTimes(s), timeline: timelineWithInstants(s), keepAwake: keepAwakeInfo(s) });
   });
 
   // ───────── Invitados (lista con lugares asignados) ─────────

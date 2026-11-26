@@ -85,6 +85,20 @@ function openTab(name) {
 }
 $$('.tab').forEach((t) => t.addEventListener('click', () => openTab(t.dataset.tab)));
 
+// ═════════ Estado del servidor (Render gratis) ═════════
+const fmtDay = (ms) => new Intl.DateTimeFormat('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'long' }).format(new Date(ms));
+function describeKeepAwake(k) {
+  if (!k) return { text: '', on: false };
+  if (!k.available) return { text: 'Solo funciona en la invitación publicada en Render (en tu computadora no aplica).', on: false };
+  if (k.active) {
+    const until = k.stopMs ? ` hasta el ${fmtDay(k.stopMs)}` : '';
+    return { text: `Encendido: el servidor no se dormirá${until}. Abrirá sin esperas.`, on: true };
+  }
+  if (k.reason === 'waiting') return { text: `En pausa: se encenderá solo el ${fmtDay(k.fromMs)} (con la primera visita de ese día).`, on: false };
+  if (k.reason === 'afterEvent') return { text: 'En pausa: ya pasaron 7 días de la fiesta. El servidor se duerme sin visitas.', on: false };
+  return { text: 'En pausa: si nadie entra en 15 min, el servidor se duerme y la siguiente visita espera unos segundos.', on: false };
+}
+
 // ═════════ Resumen ═════════
 function stat(value, label, sub) {
   return h('div', { class: 'stat' }, h('div', { class: 'stat__value' }, value), h('div', { class: 'stat__label' }, label), sub ? h('div', { class: 'stat__sub' }, sub) : null);
@@ -100,6 +114,10 @@ loaders.resumen = async () => {
       {},
       h('span', { class: `pill ${phase === 'live' ? 'pill--live' : phase === 'pending' ? 'pill--pending' : ''}` }, s.times.eventStart ? fmtDateTime(s.times.eventStart) : 'Configura la fecha en «Evento»'),
     ),
+    (() => {
+      const k = describeKeepAwake(s.keepAwake);
+      return h('p', { class: `keepawake-line ${k.on ? 'is-on' : ''}` }, h('strong', {}, 'Servidor: '), k.text, ' ', h('a', { href: '#evento', onclick: (e) => { e.preventDefault(); openTab('evento'); setTimeout(() => $('#keepawake-card').scrollIntoView({ behavior: 'smooth' }), 400); } }, 'Cambiar'));
+    })(),
   );
   $('#stats').replaceChildren(
     stat(s.rsvp.totalPeople, 'Asistentes confirmados', `${s.rsvp.attending} confirmaciones + ${s.rsvp.companions} acompañantes`),
@@ -275,6 +293,12 @@ function fillSettings(data) {
   form.elements.giftsTitle.value = s.gifts?.title || 'Mesa de regalos';
   form.elements.giftsText.value = s.gifts?.text || '';
   giftItems = structuredClone(s.gifts?.items || []);
+  form.elements.keepAwakeEnabled.checked = !!s.keepAwake?.enabled;
+  form.elements.keepAwakeFrom.value = s.keepAwake?.from || '';
+  form.elements.keepAwakeStop.checked = s.keepAwake?.stopAfterEvent !== false;
+  const ka = describeKeepAwake(data.keepAwake);
+  $('#keepawake-status').textContent = ka.text;
+  $('#keepawake-status').classList.toggle('is-on', ka.on);
   form.elements.godparentsEnabled.checked = !!s.godparents?.enabled;
   godparentsList = structuredClone(s.godparents?.list || []);
   renderGiftsEditor();
@@ -312,6 +336,11 @@ form.addEventListener('submit', async (e) => {
       title: f.giftsTitle.value.trim() || 'Mesa de regalos',
       text: f.giftsText.value,
       items: giftItems.filter((it) => it.label.trim()).map((it) => ({ ...it, url: (it.url || '').trim() })),
+    },
+    keepAwake: {
+      enabled: f.keepAwakeEnabled.checked,
+      from: f.keepAwakeFrom.value || null,
+      stopAfterEvent: f.keepAwakeStop.checked,
     },
     godparents: {
       enabled: f.godparentsEnabled.checked,
