@@ -90,6 +90,15 @@ Con `STORAGE_DRIVER=local` las fotos se guardan en `uploads/`, y el servidor nec
   que el DJ prepare la lista), solo el día del evento, o cerradas.
 - En **Panel → Canciones** cada canción enlaza a Deezer, y el CSV incluye el enlace para el DJ.
 
+## 4c. Secciones opcionales y vista previa al compartir
+
+- **Panel → Evento → Secciones opcionales:** *Código de vestimenta*, *Regalos* (título, mensaje y opciones con dato
+  copiable y enlace) y *Padrinos*. Cada una tiene su interruptor «Mostrar en la invitación»; apagadas o vacías no aparecen.
+- **Vista previa en WhatsApp/Facebook:** imagen `public/assets/og.jpg` (1200×630) con metadatos que llena el servidor:
+  dirección pública, fecha tomada del panel y, en enlaces personalizados, el nombre del invitado.
+  Para regenerar la imagen: `npm run og` (usa Edge o Chrome y Python con Pillow; plantilla en `tools/og/og.html`)
+  y sube `OG_IMAGE_VERSION` en `server/lib/page.js` para que WhatsApp tome la nueva.
+
 ## 5. Música
 
 El botón de música nunca reproduce nada por sí solo. Por defecto genera en el navegador una melodía ambiental

@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  Plantilla de la imagen de vista previa (WhatsApp, Facebook, iMessage…), 1200×630.
+  Se genera con:  npm run og   → public/assets/og.jpg
+  No incluye la fecha a propósito: la fecha va en el texto de la vista previa
+  (se toma del panel), así la imagen nunca queda desactualizada.
+-->
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@500;600&family=Pinyon+Script&display=block">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; color: #f5f2ec; font-family: 'Montserrat', sans-serif;
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgba(28, 108, 140, .75) 0%, transparent 62%),
+      radial-gradient(60% 70% at 100% 100%, rgba(15, 78, 103, .55) 0%, transparent 60%),
+      radial-gradient(50% 60% at 0% 100%, rgba(15, 78, 103, .45) 0%, transparent 60%),
+      linear-gradient(180deg, #08223a 0%, #030c17 100%);
+  }
+  canvas { position: absolute; inset: 0; }
+  .frame { position: absolute; inset: 22px; border: 1px solid rgba(201, 210, 219, .42); border-radius: 18px; }
+  .frame::before { content: ''; position: absolute; inset: 8px; border: 1px solid rgba(201, 210, 219, .16); border-radius: 12px; }
+  .corner { position: absolute; width: 20px; height: 20px; color: #eef2f6; }
+  .corner svg { width: 100%; height: 100%; fill: currentColor; }
+  .c1 { top: 12px; left: 12px; } .c2 { top: 12px; right: 12px; } .c3 { bottom: 12px; left: 12px; } .c4 { bottom: 12px; right: 12px; }
+  .content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .moon { position: relative; width: 104px; height: 104px; margin-bottom: 14px; }
+  .moon::before { content: ''; position: absolute; inset: -55%; border-radius: 50%; background: radial-gradient(circle, rgba(205, 228, 246, .38), transparent 62%); }
+  .moon svg { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 0 22px rgba(220, 235, 250, .55)); }
+  .eyebrow { font-size: 17px; font-weight: 600; letter-spacing: .42em; padding-left: .42em; color: #c9d2db; text-transform: uppercase; }
+  .xv { margin-top: 12px; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 40px; letter-spacing: .4em; padding-left: .4em; text-transform: uppercase; }
+  .name {
+    margin-top: 2px; padding: 0 .2em .12em; font-family: 'Pinyon Script', cursive; font-size: 104px; line-height: 1.22; white-space: nowrap;
+    background: linear-gradient(105deg, #9aa6b2 0%, #f6f8fa 26%, #c3ccd5 46%, #ffffff 60%, #a9b4bf 84%, #e6ebf0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, .35));
+  }
+  .divider { display: flex; align-items: center; gap: 16px; margin-top: 6px; color: #dfe5eb; }
+  .divider span { width: 110px; height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 210, 219, .8)); }
+  .divider span:last-child { transform: scaleX(-1); }
+  .divider svg { width: 16px; height: 16px; fill: currentColor; }
+  .place { margin-top: 14px; font-size: 18px; font-weight: 500; letter-spacing: .34em; padding-left: .34em; color: #c9d2db; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <radialGradient id="gm" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#dfe6ed"/><stop offset="1" stop-color="#9eabb8"/></radialGradient>
+      <symbol id="sp" viewBox="0 0 24 24"><path d="M12 1.5l1.9 7.3 7.6 3.2-7.6 3.2L12 22.5l-1.9-7.3L2.5 12l7.6-3.2z"/></symbol>
+    </defs>
+  </svg>
+  <canvas id="sky" width="1200" height="630"></canvas>
+  <div class="frame">
+    <span class="corner c1"><svg><use href="#sp"/></svg></span>
+    <span class="corner c2"><svg><use href="#sp"/></svg></span>
+    <span class="corner c3"><svg><use href="#sp"/></svg></span>
+    <span class="corner c4"><svg><use href="#sp"/></svg></span>
+  </div>
+  <div class="content">
+    <div class="moon"><svg viewBox="0 0 24 24"><path fill="url(#gm)" d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg></div>
+    <div class="eyebrow">Una noche bajo las estrellas</div>
+    <div class="xv">Mis XV Años</div>
+    <div class="name">Ámbar Azul Muñoz Lira</div>
+    <div class="divider"><span></span><svg><use href="#sp"/></svg><span></span></div>
+    <div class="place">Tasquillo, Hidalgo</div>
+  </div>
+  <script>
+    // Cielo estrellado determinista (misma imagen en cada generación)
+    let seed = 20261226;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
+    const ctx = document.getElementById('sky').getContext('2d');
+    for (let i = 0; i < 260; i++) {
+      const x = rnd() * 1200, y = rnd() * 630;
+      // dejar más limpio el centro, donde va el texto
+      const dx = (x - 600) / 420, dy = (y - 330) / 230;
+      if (dx * dx + dy * dy < 1 && rnd() < 0.75) continue;
+      const big = rnd() < 0.07;
+      const r = big ? 1.2 + rnd() : 0.4 + rnd() * 0.8;
+      const a = 0.35 + rnd() * 0.6;
+      ctx.fillStyle = `rgba(235,242,250,${a})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      if (big) {
+        ctx.strokeStyle = `rgba(235,242,250,${a * 0.4})`; ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(x - r * 4, y); ctx.lineTo(x + r * 4, y); ctx.moveTo(x, y - r * 4); ctx.lineTo(x, y + r * 4); ctx.stroke();
+      }
+    }
+    // Constelación sutil
+    ctx.strokeStyle = 'rgba(201,210,219,.28)'; ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+    const pts = [[90, 150], [170, 110], [240, 140], [300, 85]];
+    ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+    const pts2 = [[900, 520], [970, 480], [1040, 505], [1110, 450]];
+    ctx.beginPath(); pts2.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = '#eef2f6';
+    [...pts, ...pts2].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); });
+  </script>
+</body>
+</html>

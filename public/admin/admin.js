@@ -195,6 +195,61 @@ $('#add-faq').addEventListener('click', () => {
   $('#faq-editor').lastElementChild?.querySelector('input')?.focus();
 });
 
+// ───── Secciones opcionales: regalos y padrinos ─────
+let giftItems = [];
+let godparentsList = [];
+
+const rowInput = (value, placeholder, maxlength, onInput, label) =>
+  h('input', { type: 'text', value: value || '', placeholder, maxlength, 'aria-label': label, oninput: (e) => onInput(e.target.value) });
+
+const rowActions = (arr, i, rerender) =>
+  h(
+    'div',
+    { class: 'editor__actions' },
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Subir', disabled: i === 0, onclick: () => move(arr, i, -1, rerender) }, '↑'),
+    h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': 'Eliminar', onclick: () => { arr.splice(i, 1); rerender(); } }, '✕'),
+  );
+
+function renderGiftsEditor() {
+  $('#gifts-editor').replaceChildren(
+    ...giftItems.map((it, i) =>
+      h(
+        'li',
+        { class: 'editor__row editor__row--gift' },
+        rowInput(it.label, 'Ej. Liverpool / Lluvia de sobres', 60, (v) => (it.label = v), `Opción ${i + 1}`),
+        rowInput(it.detail, 'Dato a copiar (opcional): no. de evento…', 160, (v) => (it.detail = v), `Dato ${i + 1}`),
+        rowInput(it.url, 'Enlace https:// (opcional)', 300, (v) => (it.url = v), `Enlace ${i + 1}`),
+        rowActions(giftItems, i, renderGiftsEditor),
+      ),
+    ),
+  );
+}
+
+function renderGodparentsEditor() {
+  $('#godparents-editor').replaceChildren(
+    ...godparentsList.map((it, i) =>
+      h(
+        'li',
+        { class: 'editor__row editor__row--pair' },
+        rowInput(it.role, 'Ej. Padrinos de velación', 60, (v) => (it.role = v), `Tipo de padrinos ${i + 1}`),
+        rowInput(it.names, 'Nombres', 160, (v) => (it.names = v), `Nombres ${i + 1}`),
+        rowActions(godparentsList, i, renderGodparentsEditor),
+      ),
+    ),
+  );
+}
+
+$('#add-gift').addEventListener('click', () => {
+  giftItems.push({ label: '', detail: '', url: '' });
+  renderGiftsEditor();
+  $('#gifts-editor').lastElementChild?.querySelector('input')?.focus();
+});
+$('#add-godparent').addEventListener('click', () => {
+  godparentsList.push({ role: '', names: '' });
+  renderGodparentsEditor();
+  $('#godparents-editor').lastElementChild?.querySelector('input')?.focus();
+});
+
 function summarizeTimes(t) {
   $('#times-summary').textContent = t.eventStart
     ? `Inicio: ${fmtDateTime(t.eventStart)} · Cierre${t.endEstimated ? ' estimado (12 h después del inicio)' : ''}: ${fmtDateTime(t.eventEnd)} · Galería: ${fmtDateTime(t.galleryUnlockAt)}`
@@ -212,6 +267,18 @@ function fillSettings(data) {
   faq = structuredClone(s.faq);
   renderTimelineEditor();
   renderFaqEditor();
+
+  form.elements.dressEnabled.checked = !!s.dressCode?.enabled;
+  form.elements.dressText.value = s.dressCode?.text || '';
+  form.elements.giftsEnabled.checked = !!s.gifts?.enabled;
+  form.elements.giftsTitle.value = s.gifts?.title || 'Mesa de regalos';
+  form.elements.giftsText.value = s.gifts?.text || '';
+  giftItems = structuredClone(s.gifts?.items || []);
+  form.elements.godparentsEnabled.checked = !!s.godparents?.enabled;
+  godparentsList = structuredClone(s.godparents?.list || []);
+  renderGiftsEditor();
+  renderGodparentsEditor();
+
   summarizeTimes(data.times);
 }
 
@@ -238,7 +305,30 @@ form.addEventListener('submit', async (e) => {
     musicUrl: f.musicUrl.value.trim(),
     timeline: timeline.filter((t) => t.title.trim()),
     faq: faq.filter((q) => q.q.trim() && q.a.trim()),
+    dressCode: { enabled: f.dressEnabled.checked, text: f.dressText.value },
+    gifts: {
+      enabled: f.giftsEnabled.checked,
+      title: f.giftsTitle.value.trim() || 'Mesa de regalos',
+      text: f.giftsText.value,
+      items: giftItems.filter((it) => it.label.trim()).map((it) => ({ ...it, url: (it.url || '').trim() })),
+    },
+    godparents: {
+      enabled: f.godparentsEnabled.checked,
+      list: godparentsList.filter((it) => it.role.trim() && it.names.trim()),
+    },
   };
+  if (body.dressCode.enabled && !body.dressCode.text.trim()) {
+    $('#settings-error').textContent = 'Escribe el código de vestimenta o desactiva la sección.';
+    return;
+  }
+  if (body.gifts.enabled && !body.gifts.text.trim() && !body.gifts.items.length) {
+    $('#settings-error').textContent = 'Agrega un mensaje u opción de regalos, o desactiva la sección.';
+    return;
+  }
+  if (body.godparents.enabled && !body.godparents.list.length) {
+    $('#settings-error').textContent = 'Agrega al menos unos padrinos, o desactiva la sección.';
+    return;
+  }
   if (Number.isNaN(body.maxCompanionsDefault)) body.maxCompanionsDefault = 0;
   const btn = form.querySelector('[type="submit"]');
   btn.disabled = true;

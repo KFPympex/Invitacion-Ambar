@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
-import { EVENT, VENUES, deriveTimes, timelineWithInstants, rsvpDeadlineMs, songsStatus } from '../settings.js';
+import { EVENT, VENUES, deriveTimes, timelineWithInstants, rsvpDeadlineMs, songsStatus, publicSections } from '../settings.js';
 import { DeezerUnavailable } from '../lib/deezer.js';
 import { computeState, simulatedNow } from '../../public/js/state.js';
 import { TZ } from '../lib/time.js';
@@ -103,6 +103,7 @@ export function publicRouter(ctx, limit) {
       venues: VENUES,
       timeline: timelineWithInstants(c.s),
       faq: c.s.faq,
+      sections: publicSections(c.s),
       texts: {
         welcomePhrase: c.s.welcomePhrase,
         invitationMessage: c.s.invitationMessage,

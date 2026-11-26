@@ -4,11 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mis XV Años · Ámbar Azul Muñoz Lira — Una noche bajo las estrellas</title>
-  <meta name="description" content="Invitación a los XV años de Ámbar Azul Muñoz Lira. Una noche bajo las estrellas en Tasquillo, Hidalgo.">
+  <meta name="description" content="{{OG_DESCRIPTION}}">
   <meta name="theme-color" content="#04101d">
+  <!-- Vista previa al compartir (WhatsApp, Facebook, iMessage…). El servidor llena los valores. -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Mis XV Años · Ámbar Azul Muñoz Lira">
-  <meta property="og:description" content="Una noche bajo las estrellas · Tasquillo, Hidalgo">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Mis XV Años · Ámbar Azul Muñoz Lira">
+  <meta property="og:title" content="{{OG_TITLE}}">
+  <meta property="og:description" content="{{OG_DESCRIPTION}}">
+  <meta property="og:url" content="{{OG_URL}}">
+  <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta property="og:image:secure_url" content="{{OG_IMAGE}}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mis XV Años · Ámbar Azul Muñoz Lira · Una noche bajo las estrellas">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{OG_TITLE}}">
+  <meta name="twitter:description" content="{{OG_DESCRIPTION}}">
+  <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <link rel="apple-touch-icon" href="/assets/og.jpg">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +72,11 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 12h14"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></symbol>
+    <symbol id="i-hanger" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9V7.8a2 2 0 1 0-2-2"/><path d="M12 9 3.3 15a1.2 1.2 0 0 0 .7 2.2h16a1.2 1.2 0 0 0 .7-2.2z"/></g></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7.5M12 8.5V21"/><path d="M12 8.5S10.6 4 8.1 4a2.25 2.25 0 0 0 0 4.5zM12 8.5S13.4 4 15.9 4a2.25 2.25 0 0 1 0 4.5z"/></g></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="16.8" cy="8.8" r="2.6"/><path d="M16.5 14.2c2.4.1 4 1.6 4.5 4.3"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g></symbol>
     <symbol id="i-question" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.6v.1"/></g></symbol>
   </svg>
 
@@ -239,6 +259,40 @@
         <div class="divider" aria-hidden="true"><span></span><svg class="icon"><use href="#i-moon"/></svg><span></span></div>
       </header>
       <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <!-- ═════════════ PADRINOS (opcional, se activa en el panel) ═════════════ -->
+    <section id="padrinos" class="section" aria-labelledby="padrinos-title" hidden>
+      <header class="section__head reveal">
+        <p class="eyebrow">Con todo mi cariño</p>
+        <h2 class="section__title" id="padrinos-title">Mis padrinos</h2>
+        <div class="divider" aria-hidden="true"><span></span><svg class="icon"><use href="#i-users"/></svg><span></span></div>
+      </header>
+      <div class="panel godparents reveal">
+        <ul class="godparents__list" id="godparents-list"></ul>
+      </div>
+    </section>
+
+    <!-- ═════════════ VESTIMENTA Y REGALOS (opcionales) ═════════════ -->
+    <section id="informacion" class="section" aria-labelledby="info-title" hidden>
+      <header class="section__head reveal">
+        <p class="eyebrow">Información</p>
+        <h2 class="section__title" id="info-title">Para esa noche</h2>
+        <div class="divider" aria-hidden="true"><span></span><svg class="icon"><use href="#i-sparkle"/></svg><span></span></div>
+      </header>
+      <div class="info-cards">
+        <article class="panel info-card reveal" id="dress-card" hidden>
+          <div class="venue__icon"><svg class="icon" aria-hidden="true"><use href="#i-hanger"/></svg></div>
+          <h3 class="extra__title">Código de vestimenta</h3>
+          <p class="info-card__text" id="dress-text"></p>
+        </article>
+        <article class="panel info-card reveal" id="gifts-card" hidden>
+          <div class="venue__icon"><svg class="icon" aria-hidden="true"><use href="#i-gift"/></svg></div>
+          <h3 class="extra__title" id="gifts-title">Mesa de regalos</h3>
+          <p class="info-card__text" id="gifts-text"></p>
+          <ul class="gift-list" id="gifts-items"></ul>
+        </article>
+      </div>
     </section>
 
     <!-- ═════════════ RSVP ═════════════ -->

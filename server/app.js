@@ -10,6 +10,7 @@ import { createRateLimiter } from './lib/rateLimit.js';
 import { HttpError } from './lib/validate.js';
 import { publicRouter, MAX_UPLOAD_MB } from './routes/public.js';
 import { adminRouter } from './routes/admin.js';
+import { createIndexRenderer } from './lib/page.js';
 
 function securityHeaders(cfg) {
   const imgSrc = ["'self'", 'data:', 'blob:', 'https://cdn-images.dzcdn.net', 'https://e-cdns-images.dzcdn.net'];
@@ -102,6 +103,9 @@ export async function createApp(cfg) {
       fallthrough: false,
     }),
   );
+
+  // Página principal con metadatos de vista previa (WhatsApp, Facebook…)
+  app.get(['/', '/index.html', '/index'], createIndexRenderer(ctx));
 
   // express.static redirige /admin → /admin/ automáticamente
   app.use(

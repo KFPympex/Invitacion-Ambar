@@ -114,6 +114,45 @@
           </div>
 
           <div class="card">
+            <h2 class="h2">Secciones opcionales</h2>
+            <p class="muted">Actívalas cuando tengas la información confirmada. Si están apagadas o vacías, no aparecen en la invitación.</p>
+
+            <fieldset class="opt-section">
+              <legend>Código de vestimenta</legend>
+              <label class="switch"><input type="checkbox" name="dressEnabled"><span>Mostrar en la invitación</span></label>
+              <label class="field"><span>Texto</span>
+                <textarea name="dressText" rows="3" maxlength="500" placeholder="Ejemplo: Formal. Te pedimos evitar el color azul, reservado para la quinceañera."></textarea>
+              </label>
+            </fieldset>
+
+            <fieldset class="opt-section">
+              <legend>Regalos</legend>
+              <label class="switch"><input type="checkbox" name="giftsEnabled"><span>Mostrar en la invitación</span></label>
+              <div class="form-grid">
+                <label class="field"><span>Título</span><input type="text" name="giftsTitle" maxlength="60" placeholder="Mesa de regalos"></label>
+              </div>
+              <label class="field"><span>Mensaje <small>(opcional)</small></span>
+                <textarea name="giftsText" rows="2" maxlength="500" placeholder="Ejemplo: Tu presencia es mi mejor regalo. Si deseas obsequiarme algo, aquí tienes algunas opciones."></textarea>
+              </label>
+              <div class="card__head">
+                <span class="muted sub">Opciones (tienda, número de evento, lluvia de sobres…). El dato se puede copiar con un toque.</span>
+                <button type="button" class="btn btn--ghost btn--sm" id="add-gift">+ Agregar opción</button>
+              </div>
+              <ol class="editor" id="gifts-editor"></ol>
+            </fieldset>
+
+            <fieldset class="opt-section">
+              <legend>Padrinos</legend>
+              <label class="switch"><input type="checkbox" name="godparentsEnabled"><span>Mostrar en la invitación</span></label>
+              <div class="card__head">
+                <span class="muted sub">Ejemplo: «Padrinos de velación» · «Nombre y Nombre».</span>
+                <button type="button" class="btn btn--ghost btn--sm" id="add-godparent">+ Agregar padrinos</button>
+              </div>
+              <ol class="editor" id="godparents-editor"></ol>
+            </fieldset>
+          </div>
+
+          <div class="card">
             <h2 class="h2">Textos</h2>
             <label class="field"><span>Frase de bienvenida (portada)</span><textarea name="welcomePhrase" rows="2" maxlength="240"></textarea></label>
             <label class="field"><span>Mensaje de invitación</span><textarea name="invitationMessage" rows="3" maxlength="600"></textarea></label>

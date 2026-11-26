@@ -484,3 +484,55 @@ test('migración de textos guardados con el nombre anterior de la iglesia', asyn
   db.close();
   try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch { /* temporal */ }
 });
+
+// ─────────────── Vista previa (WhatsApp) y secciones opcionales ───────────────
+test('la página principal trae metadatos de vista previa con imagen absoluta y fecha', async () => {
+  const r = await req('GET', '/');
+  assert.equal(r.status, 200);
+  assert.ok(!r.data.includes('{{OG_'), 'no quedan marcadores sin llenar');
+  assert.ok(r.data.includes(`<meta property="og:image" content="${base}/assets/og.jpg?v=`), 'imagen con URL absoluta');
+  assert.match(r.data, /og:description" content="Una noche bajo las estrellas\. Sábado, 12 de diciembre de 2026 · 1:00 PM · Tasquillo, Hidalgo/);
+  const img = await fetch(`${base}/assets/og.jpg`);
+  assert.equal(img.status, 200);
+  assert.equal(img.headers.get('content-type'), 'image/jpeg');
+});
+
+test('enlace personalizado: la vista previa saluda al invitado (con HTML escapado)', async () => {
+  const login = await req('POST', '/api/admin/login', { body: { password: PASSWORD } });
+  adminCookie = login.headers.get('set-cookie').split(';')[0];
+  const g = await admin('POST', '/api/admin/guests', { body: { name: 'Familia "Ruiz" <b>', seats: 2 } });
+  const r = await req('GET', `/?i=${g.data.code}`);
+  assert.match(r.data, /og:title" content="Familia &quot;Ruiz&quot; &lt;b&gt;, estás invitado\(a\) a Mis XV Años"/);
+  assert.ok(r.data.includes(`og:url" content="${base}/?i=${g.data.code}"`), 'og:url conserva el código personal');
+  assert.ok(!r.data.includes('<b>,'));
+});
+
+test('secciones opcionales: ocultas por defecto, visibles al activarlas y validadas', async () => {
+  let cfg = await req('GET', '/api/config');
+  assert.deepEqual(cfg.data.sections, { dressCode: null, gifts: null, godparents: null });
+
+  const bad = await admin('PUT', '/api/admin/settings', {
+    body: { gifts: { enabled: true, title: 'Regalos', text: '', items: [{ label: 'Tienda', detail: '', url: 'javascript:alert(1)' }] } },
+  });
+  assert.equal(bad.status, 400);
+
+  const ok = await admin('PUT', '/api/admin/settings', {
+    body: {
+      dressCode: { enabled: true, text: 'Formal' },
+      gifts: { enabled: true, title: 'Mesa de regalos', text: '', items: [{ label: 'Tienda X', detail: '12345', url: 'https://ejemplo.com/mesa' }] },
+      godparents: { enabled: true, list: [{ role: 'Padrinos de velación', names: 'Nombre Uno y Nombre Dos' }, { role: '', names: 'sin tipo' }] },
+    },
+  });
+  assert.equal(ok.status, 200);
+  cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.sections.dressCode.text, 'Formal');
+  assert.equal(cfg.data.sections.gifts.items[0].detail, '12345');
+  assert.equal(cfg.data.sections.godparents.list.length, 1, 'descarta filas incompletas');
+
+  // Desactivar conserva el contenido pero lo oculta
+  await admin('PUT', '/api/admin/settings', { body: { dressCode: { enabled: false, text: 'Formal' } } });
+  cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.sections.dressCode, null);
+  const s = await admin('GET', '/api/admin/settings');
+  assert.equal(s.data.settings.dressCode.text, 'Formal');
+});

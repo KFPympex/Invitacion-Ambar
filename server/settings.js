@@ -43,6 +43,10 @@ export const DEFAULT_SETTINGS = {
   rsvpDeadline: null,
   uploadsEnabled: true,
   songsMode: 'open', // 'open' (desde ya hasta el fin) | 'eventDay' (solo el día del evento) | 'closed'
+  // Secciones opcionales: vacías y desactivadas hasta que la familia las llene en el panel
+  dressCode: { enabled: false, text: '' },
+  gifts: { enabled: false, title: 'Mesa de regalos', text: '', items: [] }, // items: { label, detail, url }
+  godparents: { enabled: false, list: [] }, // list: { role, names }
   timeline: [
     { id: 't1', time: '13:00', title: 'Ceremonia religiosa', detail: 'Parroquia de San Bernardino de Siena, Tasquillo, Hidalgo' },
     { id: 't2', time: null, title: 'Recepción', detail: 'Salón La Cueva, Tasquillo, Hidalgo' },
@@ -159,6 +163,18 @@ export function songsStatus(s, state) {
   return { open: true, reason: null };
 }
 
+/** Secciones opcionales que se muestran: solo si están activadas y tienen contenido. */
+export function publicSections(s) {
+  const d = s.dressCode || {};
+  const g = s.gifts || {};
+  const gp = s.godparents || {};
+  return {
+    dressCode: d.enabled && d.text ? { text: d.text } : null,
+    gifts: g.enabled && (g.text || g.items?.length) ? { title: g.title || 'Mesa de regalos', text: g.text, items: g.items || [] } : null,
+    godparents: gp.enabled && gp.list?.length ? { list: gp.list } : null,
+  };
+}
+
 export function rsvpDeadlineMs(s) {
   return s.rsvpDeadline ? zonedToUtc(s.rsvpDeadline, '23:59') + 59_999 : null;
 }
@@ -205,6 +221,36 @@ export function validateSettingsPatch(body) {
   }
   if ('rsvpEnabled' in body) p.rsvpEnabled = bool(body.rsvpEnabled, 'Confirmaciones');
   if ('uploadsEnabled' in body) p.uploadsEnabled = bool(body.uploadsEnabled, 'Subida de fotos');
+  if ('dressCode' in body) {
+    const d = body.dressCode || {};
+    p.dressCode = { enabled: bool(d.enabled, 'Vestimenta'), text: text(d.text, 'Código de vestimenta', 500, true) };
+  }
+  if ('gifts' in body) {
+    const g = body.gifts || {};
+    if (!Array.isArray(g.items) || g.items.length > 8) throw new HttpError(400, 'Regalos: máximo 8 opciones.');
+    p.gifts = {
+      enabled: bool(g.enabled, 'Regalos'),
+      title: text(g.title, 'Título de regalos', 60) || 'Mesa de regalos',
+      text: text(g.text, 'Mensaje de regalos', 500, true),
+      items: g.items
+        .map((it, i) => {
+          const url = text(it?.url, `Enlace ${i + 1}`, 300);
+          if (url && !/^https:\/\/[^\s"'<>]+$/i.test(url)) throw new HttpError(400, `Regalos, opción ${i + 1}: el enlace debe empezar con https://`);
+          return { label: text(it?.label, `Opción ${i + 1}`, 60), detail: text(it?.detail, `Detalle ${i + 1}`, 160), url };
+        })
+        .filter((it) => it.label),
+    };
+  }
+  if ('godparents' in body) {
+    const gp = body.godparents || {};
+    if (!Array.isArray(gp.list) || gp.list.length > 30) throw new HttpError(400, 'Padrinos: máximo 30.');
+    p.godparents = {
+      enabled: bool(gp.enabled, 'Padrinos'),
+      list: gp.list
+        .map((it, i) => ({ role: text(it?.role, `Padrinos ${i + 1}`, 60), names: text(it?.names, `Nombres ${i + 1}`, 160) }))
+        .filter((it) => it.role && it.names),
+    };
+  }
   if ('songsMode' in body) {
     if (!['open', 'eventDay', 'closed'].includes(body.songsMode)) throw new HttpError(400, 'Modo de canciones inválido.');
     p.songsMode = body.songsMode;

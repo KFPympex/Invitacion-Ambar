@@ -203,6 +203,68 @@ function renderFaq(cfg) {
   $('#faq-wrap').hidden = cfg.faq.length === 0;
 }
 
+/** Vestimenta, regalos y padrinos: solo aparecen si están activados en el panel. */
+function renderSections(cfg) {
+  const sec = cfg.sections || {};
+
+  const gp = sec.godparents;
+  $('#padrinos').hidden = !gp;
+  $('#godparents-list').replaceChildren(
+    ...(gp?.list || []).map((p) =>
+      h('li', { class: 'godparent' }, h('span', { class: 'godparent__role' }, p.role), h('span', { class: 'godparent__names' }, p.names)),
+    ),
+  );
+
+  const dress = sec.dressCode;
+  const gifts = sec.gifts;
+  $('#informacion').hidden = !dress && !gifts;
+  $('#dress-card').hidden = !dress;
+  $('#dress-text').textContent = dress?.text || '';
+
+  $('#gifts-card').hidden = !gifts;
+  if (gifts) {
+    $('#gifts-title').textContent = gifts.title;
+    $('#gifts-text').textContent = gifts.text || '';
+    $('#gifts-text').hidden = !gifts.text;
+    $('#gifts-items').replaceChildren(
+      ...gifts.items.map((it) =>
+        h(
+          'li',
+          { class: 'gift' },
+          h('span', { class: 'gift__label' }, it.label),
+          it.detail
+            ? h(
+                'span',
+                { class: 'gift__detail' },
+                h('span', {}, it.detail),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'icon-btn gift__copy',
+                    'aria-label': `Copiar: ${it.detail}`,
+                    onclick: async () => {
+                      try {
+                        await navigator.clipboard.writeText(it.detail);
+                        toast('Copiado ✦');
+                      } catch {
+                        prompt('Copia el dato:', it.detail);
+                      }
+                    },
+                  },
+                  icon('copy'),
+                ),
+              )
+            : null,
+          it.url
+            ? h('a', { class: 'btn btn--ghost btn--sm', href: it.url, target: '_blank', rel: 'noopener noreferrer' }, icon('link'), 'Ver')
+            : null,
+        ),
+      ),
+    );
+  }
+}
+
 function renderExtras(cfg) {
   const url = `${location.origin}/`;
   const ev = cfg.event;
@@ -308,6 +370,7 @@ async function refreshConfig() {
     renderTexts(cfg);
     renderTimeline(cfg);
     renderFaq(cfg);
+    renderSections(cfg);
     renderExtras(cfg);
     rsvp.apply(cfg);
     const state = computeState(cfg.event, app.now());
@@ -328,6 +391,7 @@ async function init() {
     renderTexts(cfg);
     renderTimeline(cfg);
     renderFaq(cfg);
+    renderSections(cfg);
     renderExtras(cfg);
     rsvp.apply(cfg);
     if (cfg.simulated) {

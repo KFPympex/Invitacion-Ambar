@@ -165,3 +165,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 .toast.is-error { background: #ffd9d9; color: #4a0b0b; }
 .is-disabled { opacity: .4; pointer-events: none; }
 .song-cover { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; display: block; }
+.opt-section { margin: 0 0 1rem; padding: 1rem 1rem .4rem; border: 1px solid var(--border); border-radius: 12px; background: rgba(3, 12, 23, .3); }
+.opt-section legend { padding: 0 .4rem; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.2rem; color: var(--pearl); }
+.opt-section .muted.sub { margin: 0; font-size: .82rem; }
+.opt-section .editor { margin-bottom: .8rem; }
+.editor__row--pair { grid-template-columns: 1fr 1.4fr auto; }
+.editor__row--gift { grid-template-columns: 1fr 1.2fr 1.2fr auto; }
+@media (max-width: 720px) { .editor__row--pair, .editor__row--gift { grid-template-columns: 1fr; } }
