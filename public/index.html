@@ -56,6 +56,7 @@
     <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 10.5l5 5 5-5M4.5 19.5h15"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></symbol>
     <symbol id="i-question" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.6v.1"/></g></symbol>
   </svg>
 
@@ -115,7 +116,7 @@
     <a href="#lugares" class="dock__link"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Lugares</span></a>
     <a href="#confirmar" class="dock__link" data-phases="pending before today"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Confirmar</span></a>
     <a href="#programa" class="dock__link" data-phases="live after"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Programa</span></a>
-    <a href="#canciones" class="dock__link" data-phases="pending before today live"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span>Canciones</span></a>
+    <a href="#canciones" class="dock__link" id="dock-songs" data-phases="pending before today live"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span>Canciones</span></a>
     <a href="#galeria" class="dock__link"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Fotos</span></a>
   </nav>
 
@@ -311,16 +312,52 @@
       </header>
       <div class="songs-layout">
         <div class="panel form-panel reveal">
+          <div class="notice songs-notice" id="songs-notice" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+            <p id="songs-notice-text"></p>
+          </div>
           <form id="song-form" class="form" novalidate>
-            <div class="field">
-              <label for="song-title">Nombre de la canción</label>
-              <input id="song-title" name="title" type="text" maxlength="120" required autocomplete="off" placeholder="Ej. el título de tu canción favorita">
-              <p class="field__error" id="song-title-error" role="alert"></p>
+            <!-- Buscador (catálogo de Deezer) -->
+            <div class="field" id="song-search-field">
+              <label for="song-query">Busca tu canción</label>
+              <div class="combo">
+                <svg class="icon combo__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="song-query" name="query" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false"
+                  aria-controls="song-results" aria-describedby="song-search-help" autocomplete="off" maxlength="80"
+                  placeholder="Título o artista" enterkeyhint="search">
+                <span class="combo__spinner" id="song-spinner" aria-hidden="true" hidden></span>
+              </div>
+              <ul class="combo__list" id="song-results" role="listbox" aria-label="Canciones encontradas" hidden></ul>
+              <p class="field__help" id="song-search-help">Elige una opción de la lista. Búsqueda en el catálogo de Deezer.</p>
+              <p class="field__error" id="song-query-error" role="alert"></p>
+              <p class="sr-only" id="song-live" aria-live="polite"></p>
             </div>
-            <div class="field">
-              <label for="song-artist">Artista</label>
-              <input id="song-artist" name="artist" type="text" maxlength="120" required autocomplete="off" placeholder="Intérprete o grupo">
-              <p class="field__error" id="song-artist-error" role="alert"></p>
+
+            <!-- Canción elegida -->
+            <div class="picked" id="song-picked" hidden>
+              <img class="picked__cover" id="song-picked-cover" alt="" width="56" height="56">
+              <div class="picked__text">
+                <span class="picked__label">Tu canción</span>
+                <strong class="picked__title" id="song-picked-title"></strong>
+                <span class="picked__artist" id="song-picked-artist"></span>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" id="song-change">Cambiar</button>
+            </div>
+
+            <button type="button" class="link-btn" id="song-manual-toggle" aria-expanded="false" aria-controls="song-manual">¿No la encuentras? Escríbela a mano</button>
+
+            <!-- Captura manual -->
+            <div class="song-manual" id="song-manual" hidden>
+              <div class="field">
+                <label for="song-title">Nombre de la canción</label>
+                <input id="song-title" name="title" type="text" maxlength="120" autocomplete="off">
+                <p class="field__error" id="song-title-error" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="song-artist">Artista</label>
+                <input id="song-artist" name="artist" type="text" maxlength="120" autocomplete="off" placeholder="Intérprete o grupo">
+                <p class="field__error" id="song-artist-error" role="alert"></p>
+              </div>
             </div>
             <div class="field">
               <label for="song-guest">Tu nombre <span class="optional">(opcional)</span></label>

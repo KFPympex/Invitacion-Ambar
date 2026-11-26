@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
 import QRCode from 'qrcode';
-import { EVENT, VENUES, deriveTimes, timelineWithInstants, rsvpDeadlineMs } from '../settings.js';
+import { EVENT, VENUES, deriveTimes, timelineWithInstants, rsvpDeadlineMs, songsStatus } from '../settings.js';
+import { DeezerUnavailable } from '../lib/deezer.js';
 import { computeState, simulatedNow } from '../../public/js/state.js';
 import { TZ } from '../lib/time.js';
 import { HttpError, requireText, normalizeKey } from '../lib/validate.js';
@@ -37,9 +38,10 @@ const SQL = {
   rsvpUpdate: `UPDATE rsvps SET guest_id = ?, name = ?, name_key = ?, attending = ?, companions = ?, comment = ?, edit_token_hash = ?,
      updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?`,
   songByKey: 'SELECT id FROM songs WHERE song_key = ?',
+  songByDeezer: 'SELECT id FROM songs WHERE deezer_id = ?',
   songVote: "UPDATE songs SET votes = votes + 1, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
-  songInsert: 'INSERT INTO songs (title, artist, song_key, guest_name) VALUES (?, ?, ?, ?)',
-  songsTop: 'SELECT title, artist, votes FROM songs ORDER BY votes DESC, id DESC LIMIT 8',
+  songInsert: 'INSERT INTO songs (title, artist, song_key, guest_name, deezer_id, cover_url) VALUES (?, ?, ?, ?, ?, ?)',
+  songsTop: 'SELECT title, artist, votes, cover_url FROM songs ORDER BY votes DESC, id DESC LIMIT 8',
   photosApproved: `SELECT id, url, thumb_url, width, height, uploader_name, created_at FROM photos
      WHERE status = 'approved' AND id < ? ORDER BY id DESC LIMIT ?`,
   photosApprovedCount: "SELECT COUNT(*) AS n FROM photos WHERE status = 'approved'",
@@ -65,8 +67,8 @@ export function publicRouter(ctx, limit) {
     const rsvpOpen =
       s.rsvpEnabled && state.phase !== 'live' && state.phase !== 'after' && (!deadline || now <= deadline);
     const uploadsOpen = s.uploadsEnabled && state.galleryUnlocked;
-    const songsOpen = state.phase !== 'after';
-    return { s, times, now, simulated, state, rsvpOpen, uploadsOpen, songsOpen };
+    const songs = songsStatus(s, state);
+    return { s, times, now, simulated, state, rsvpOpen, uploadsOpen, songs, songsOpen: songs.open };
   }
 
   const ownerHash = (req) => {
@@ -112,7 +114,7 @@ export function publicRouter(ctx, limit) {
         deadline: c.s.rsvpDeadline,
         maxCompanions: c.s.maxCompanionsDefault,
       },
-      songs: { open: c.songsOpen },
+      songs: { open: c.songs.open, reason: c.songs.reason, mode: c.s.songsMode, search: true },
       gallery: { unlocked: c.state.galleryUnlocked, uploadsOpen: c.uploadsOpen, maxUploadMb: MAX_UPLOAD_MB },
       musicUrl: c.s.musicUrl,
       guest,
@@ -200,28 +202,59 @@ export function publicRouter(ctx, limit) {
     res.json({ songs: await db.all(SQL.songsTop) });
   });
 
+  // Búsqueda en Deezer (pasa por el servidor: Deezer no permite llamadas directas desde el navegador)
+  r.get('/songs/search', limit('songs-search', 90, 60e3), async (req, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    res.set('Cache-Control', 'private, max-age=300');
+    try {
+      res.json({ results: await ctx.deezer.search(q) });
+    } catch (err) {
+      if (err instanceof DeezerUnavailable) throw new HttpError(503, err.message);
+      throw err;
+    }
+  });
+
   r.post('/songs', limit('songs', 40, 15 * 60e3), async (req, res) => {
     const body = req.body || {};
     if (body.website) return res.json({ ok: true });
     const c = await context(req);
-    if (!c.songsOpen) throw new HttpError(403, 'Las sugerencias musicales ya están cerradas.');
-    const title = requireText(body, 'title', 'Nombre de la canción', { min: 1, max: 120 });
-    const artist = requireText(body, 'artist', 'Artista', { min: 1, max: 120 });
+    if (!c.songsOpen) {
+      const msg = c.songs.reason === 'notYet'
+        ? 'Las sugerencias musicales se abrirán el día de la fiesta.'
+        : 'Las sugerencias musicales están cerradas.';
+      throw new HttpError(403, msg);
+    }
     const guestName = requireText(body, 'guestName', 'Tu nombre', { max: 60, optional: true });
+
+    // Si eligió una canción del buscador, se usan los datos oficiales de Deezer (no los del navegador)
+    let title, artist, deezerId = null, cover = null;
+    if (body.deezerId !== undefined && body.deezerId !== null) {
+      if (!Number.isSafeInteger(body.deezerId) || body.deezerId <= 0) throw new HttpError(400, 'Canción inválida.');
+      const track = await ctx.deezer.track(body.deezerId).catch(() => null);
+      if (track) {
+        ({ title, artist, cover } = track);
+        deezerId = track.id;
+      }
+    }
+    if (!title) {
+      title = requireText(body, 'title', 'Nombre de la canción', { min: 1, max: 120 });
+      artist = requireText(body, 'artist', 'Artista', { min: 1, max: 120 });
+    }
     const key = `${normalizeKey(title)}|${normalizeKey(artist)}`;
     if (key.length < 3) throw new HttpError(400, 'Escribe una canción y artista válidos.');
-    const existing = await db.get(SQL.songByKey, [key]);
+
+    const existing = (deezerId && (await db.get(SQL.songByDeezer, [deezerId]))) || (await db.get(SQL.songByKey, [key]));
     if (existing) {
       await db.run(SQL.songVote, [existing.id]);
-      return res.json({ ok: true, duplicate: true });
+      return res.json({ ok: true, duplicate: true, song: { title, artist } });
     }
     try {
-      await db.run(SQL.songInsert, [title, artist, key, guestName || null]);
+      await db.run(SQL.songInsert, [title, artist, key, guestName || null, deezerId, cover]);
     } catch (err) {
       if (!isUniqueError(err)) throw err;
-      return res.json({ ok: true, duplicate: true }); // llegó al mismo tiempo que otra igual
+      return res.json({ ok: true, duplicate: true, song: { title, artist } }); // llegó al mismo tiempo que otra igual
     }
-    res.status(201).json({ ok: true, duplicate: false });
+    res.status(201).json({ ok: true, duplicate: false, song: { title, artist } });
   });
 
   // ───────────────────────── Galería de fotografías ─────────────────────────

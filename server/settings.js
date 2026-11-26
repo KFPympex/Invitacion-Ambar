@@ -41,6 +41,7 @@ export const DEFAULT_SETTINGS = {
   rsvpEnabled: true,
   rsvpDeadline: null,
   uploadsEnabled: true,
+  songsMode: 'open', // 'open' (desde ya hasta el fin) | 'eventDay' (solo el día del evento) | 'closed'
   timeline: [
     { id: 't1', time: '13:00', title: 'Ceremonia religiosa', detail: 'Iglesia del Centro, Tasquillo, Hidalgo' },
     { id: 't2', time: null, title: 'Recepción', detail: 'Salón La Cueva, Tasquillo, Hidalgo' },
@@ -144,6 +145,19 @@ export function timelineWithInstants(s) {
   });
 }
 
+/**
+ * ¿Se aceptan sugerencias musicales? Nunca después del evento.
+ *  open     → desde ya hasta que termine la fiesta
+ *  eventDay → desde las 00:00 del día del evento hasta que termine
+ *  closed   → cerradas por la administración
+ */
+export function songsStatus(s, state) {
+  if (state.phase === 'after') return { open: false, reason: 'ended' };
+  if (s.songsMode === 'closed') return { open: false, reason: 'closed' };
+  if (s.songsMode === 'eventDay' && !['today', 'live'].includes(state.phase)) return { open: false, reason: 'notYet' };
+  return { open: true, reason: null };
+}
+
 export function rsvpDeadlineMs(s) {
   return s.rsvpDeadline ? zonedToUtc(s.rsvpDeadline, '23:59') + 59_999 : null;
 }
@@ -190,6 +204,10 @@ export function validateSettingsPatch(body) {
   }
   if ('rsvpEnabled' in body) p.rsvpEnabled = bool(body.rsvpEnabled, 'Confirmaciones');
   if ('uploadsEnabled' in body) p.uploadsEnabled = bool(body.uploadsEnabled, 'Subida de fotos');
+  if ('songsMode' in body) {
+    if (!['open', 'eventDay', 'closed'].includes(body.songsMode)) throw new HttpError(400, 'Modo de canciones inválido.');
+    p.songsMode = body.songsMode;
+  }
   if ('rsvpDeadline' in body) p.rsvpDeadline = dateOrNull(body.rsvpDeadline, 'Fecha límite');
   if ('welcomePhrase' in body) p.welcomePhrase = text(body.welcomePhrase, 'Frase de bienvenida', 240);
   if ('invitationMessage' in body) p.invitationMessage = text(body.invitationMessage, 'Mensaje de invitación', 600, true);

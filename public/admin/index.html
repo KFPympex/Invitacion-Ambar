@@ -97,8 +97,15 @@
           </div>
 
           <div class="card">
-            <h2 class="h2">Confirmaciones y fotografías</h2>
+            <h2 class="h2">Confirmaciones, canciones y fotografías</h2>
             <div class="form-grid">
+              <label class="field"><span>Sugerencias de canciones</span>
+                <select name="songsMode">
+                  <option value="open">Abiertas desde ya hasta que termine la fiesta (recomendado)</option>
+                  <option value="eventDay">Solo el día del evento</option>
+                  <option value="closed">Cerradas</option>
+                </select>
+              </label>
               <label class="field"><span>Acompañantes permitidos sin enlace personal</span><input type="number" name="maxCompanionsDefault" min="0" max="10" step="1"></label>
               <label class="field"><span>Fecha límite para confirmar <small>(opcional)</small></span><input type="date" name="rsvpDeadline"></label>
               <label class="switch"><input type="checkbox" name="rsvpEnabled"><span>Recibir confirmaciones</span></label>

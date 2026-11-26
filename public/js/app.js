@@ -3,7 +3,8 @@ import { api } from './api.js';
 import { computeState } from './state.js';
 import { startSky } from './sky.js';
 import { createMusic } from './music.js';
-import { initRsvp, initSongs } from './forms.js';
+import { initRsvp } from './forms.js';
+import { initSongs } from './songs.js';
 import { initGallery } from './gallery.js';
 
 document.documentElement.classList.add('js');
@@ -228,6 +229,7 @@ function renderExtras(cfg) {
 function applyPhase(state) {
   document.body.dataset.phase = state.phase;
   for (const el of $$('[data-phases]')) el.hidden = !el.dataset.phases.split(' ').includes(state.phase);
+  songs.apply(app.config);
   highlightTimeline(state.phase);
   gallery.apply(app.config, state);
   observeReveals();
@@ -319,7 +321,6 @@ async function init() {
     document.body.dataset.phase = 'pending';
     toast(err.message || 'No se pudo cargar la información del evento.', 6000);
   }
-  void songs;
   observeReveals();
 }
 

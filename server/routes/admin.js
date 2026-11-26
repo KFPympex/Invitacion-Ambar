@@ -46,7 +46,7 @@ const SQL = {
     FROM rsvps r LEFT JOIN guests g ON g.id = r.guest_id ORDER BY r.updated_at DESC`,
   rsvpDelete: 'DELETE FROM rsvps WHERE id = ?',
 
-  songList: 'SELECT id, title, artist, guest_name, votes, created_at FROM songs ORDER BY votes DESC, id DESC',
+  songList: 'SELECT id, title, artist, guest_name, votes, deezer_id, cover_url, created_at FROM songs ORDER BY votes DESC, id DESC',
   songDelete: 'DELETE FROM songs WHERE id = ?',
 
   photoList: `SELECT id, url, thumb_url, width, height, bytes, uploader_name, status, created_at, reviewed_at,
@@ -178,10 +178,17 @@ export function adminRouter(ctx, limit) {
   r.get('/songs', async (req, res) => res.json({ songs: await db.all(SQL.songList) }));
 
   r.get('/songs.csv', async (req, res) => {
-    const rows = (await db.all(SQL.songList)).map((x) => [x.title, x.artist, x.votes, x.guest_name || '', x.created_at]);
+    const rows = (await db.all(SQL.songList)).map((x) => [
+      x.title,
+      x.artist,
+      x.votes,
+      x.guest_name || '',
+      x.deezer_id ? `https://www.deezer.com/track/${x.deezer_id}` : '',
+      x.created_at,
+    ]);
     res.set('Content-Type', 'text/csv; charset=utf-8');
     res.set('Content-Disposition', 'attachment; filename="canciones-xv-ambar.csv"');
-    res.send(toCsv(['Canción', 'Artista', 'Votos', 'Sugerida por', 'Fecha'], rows));
+    res.send(toCsv(['Canción', 'Artista', 'Votos', 'Sugerida por', 'Enlace Deezer', 'Fecha'], rows));
   });
 
   r.delete('/songs/:id', async (req, res) => {

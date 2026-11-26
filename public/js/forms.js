@@ -1,4 +1,4 @@
-import { $, h, store, setFieldError, clearErrors, liveClearErrors, setBusy, toast } from './dom.js';
+import { $, store, setFieldError, clearErrors, liveClearErrors, setBusy, toast } from './dom.js';
 import { api } from './api.js';
 
 const RSVP_KEY = 'xv_rsvp';
@@ -157,75 +157,4 @@ export function initRsvp(app) {
   });
 
   return { apply };
-}
-
-/** Sugerencias musicales */
-export function initSongs() {
-  const form = $('#song-form');
-  const list = $('#songs-list');
-  const panel = $('#songs-list-panel');
-  const ok = $('#song-ok');
-  liveClearErrors(form);
-
-  async function loadSongs() {
-    try {
-      const { songs } = await api('/api/songs');
-      list.replaceChildren(
-        ...songs.map((s) =>
-          h(
-            'li',
-            {},
-            h('div', {}, h('span', { class: 'song__title' }, s.title), h('span', { class: 'song__artist' }, s.artist)),
-            s.votes > 1 ? h('span', { class: 'song__votes' }, `♥ ${s.votes}`) : h('span'),
-          ),
-        ),
-      );
-      panel.hidden = songs.length === 0;
-    } catch {
-      /* lista opcional */
-    }
-  }
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearErrors(form);
-    ok.textContent = '';
-    const title = form.elements.title.value.trim();
-    const artist = form.elements.artist.value.trim();
-    let valid = true;
-    if (!title) {
-      setFieldError(form, 'title', 'Escribe el nombre de la canción.');
-      valid = false;
-    }
-    if (!artist) {
-      setFieldError(form, 'artist', 'Escribe el nombre del artista.');
-      valid = false;
-    }
-    if (!valid) {
-      form.querySelector('.has-error input')?.focus();
-      return;
-    }
-    const btn = form.querySelector('[type="submit"]');
-    setBusy(btn, true);
-    try {
-      const res = await api('/api/songs', {
-        method: 'POST',
-        body: { title, artist, guestName: form.elements.guestName.value.trim(), website: form.elements.website.value },
-      });
-      ok.textContent = res.duplicate
-        ? '¡Alguien más ya la había pedido! Sumamos tu voto ✦'
-        : '¡Gracias! Tu canción ya está en la lista del DJ ✦';
-      form.elements.title.value = '';
-      form.elements.artist.value = '';
-      form.elements.title.focus();
-      loadSongs();
-    } catch (err) {
-      $('#song-error').textContent = err.message;
-    } finally {
-      setBusy(btn, false);
-    }
-  });
-
-  loadSongs();
-  return { reload: loadSongs };
 }

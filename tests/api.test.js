@@ -7,6 +7,7 @@ import { loadConfig } from '../server/config.js';
 import { createApp } from '../server/app.js';
 import { zonedToUtc } from '../server/lib/time.js';
 import { stripJpegMetadata, imageSize, detectImage } from '../server/lib/images.js';
+import { createDeezer, DeezerUnavailable } from '../server/lib/deezer.js';
 
 const PASSWORD = 'contraseña-de-prueba-123';
 const clock = { t: Date.parse('2026-11-25T18:00:00Z') };
@@ -49,6 +50,26 @@ async function req(method, url, { body, headers = {}, form } = {}) {
 }
 const admin = (method, url, opts = {}) => req(method, url, { ...opts, headers: { ...(opts.headers || {}), Cookie: adminCookie } });
 
+// Deezer simulado (las pruebas no dependen de internet)
+const COVER = 'https://cdn-images.dzcdn.net/images/cover/abc123/56x56-000000-80-0-0.jpg';
+const CATALOG = {
+  101: { id: 101, title: 'Como La Flor', artist: 'Selena', album: 'Entre a Mi Mundo', cover: COVER },
+  102: { id: 102, title: 'Vals de Prueba', artist: 'Orquesta', album: 'Valses', cover: null },
+};
+const fakeDeezer = {
+  failNext: false,
+  async search(q) {
+    if (this.failNext) {
+      this.failNext = false;
+      throw new DeezerUnavailable('La búsqueda no está disponible ahora.');
+    }
+    return Object.values(CATALOG).filter((t) => t.title.toLowerCase().includes(q.toLowerCase()));
+  },
+  async track(id) {
+    return CATALOG[id] || null;
+  },
+};
+
 const OWNER_A = 'a'.repeat(48);
 const OWNER_B = 'b'.repeat(48);
 
@@ -68,8 +89,10 @@ before(async () => {
     UPLOAD_DIR: path.join(tmp, 'uploads'),
     NODE_ENV: 'test',
     STORAGE_DRIVER: 'local',
+    TURSO_DATABASE_URL: '',
     now: () => clock.t,
   });
+  cfg.deezer = fakeDeezer;
   const created = await createApp(cfg);
   close = created.close;
   await new Promise((resolve) => {
@@ -348,4 +371,91 @@ test('borrar un invitado conserva su confirmación', async () => {
   const row = list.data.rsvps.find((x) => x.name === 'Familia Borrable');
   assert.ok(row);
   assert.equal(row.guest_code, null);
+});
+
+// ─────────────── Canciones: buscador Deezer y selector ───────────────
+test('cliente Deezer: mapea resultados, filtra portadas no confiables, usa caché y detecta saturación', async () => {
+  let calls = 0;
+  const fakeFetch = async (url) => {
+    calls++;
+    if (url.includes('saturado')) return { ok: true, json: async () => ({ error: { code: 4, message: 'Quota limit exceeded' } }) };
+    if (url.includes('/track/55')) return { ok: true, json: async () => ({ id: 55, title: 'Uno', artist: { name: 'A' }, album: { title: 'X', cover_small: COVER } }) };
+    return {
+      ok: true,
+      json: async () => ({
+        data: [
+          { id: 1, title: 'Canción\u0007 Uno', artist: { name: 'Artista' }, album: { title: 'Disco', cover_small: COVER } },
+          { id: 2, title: 'Canción Uno', artist: { name: 'Artista' }, album: { title: 'Repetida', cover_small: COVER } },
+          { id: 3, title: 'Otra', artist: { name: 'B' }, album: { title: 'D', cover_small: 'https://malicioso.example/x.jpg' } },
+          { id: 'x', title: 'Inválida' },
+        ],
+      }),
+    };
+  };
+  const dz = createDeezer({ fetchImpl: fakeFetch });
+  const r = await dz.search('cancion');
+  assert.equal(r.length, 2, 'quita duplicados y registros inválidos');
+  assert.equal(r[0].title, 'Canción Uno');
+  assert.equal(r[0].cover, COVER);
+  assert.equal(r[1].cover, null, 'descarta portadas de otros dominios');
+  await dz.search('CANCION');
+  assert.equal(calls, 1, 'la segunda búsqueda sale de la caché');
+  assert.deepEqual(await dz.search('a'), [], 'ignora búsquedas de 1 letra');
+  await assert.rejects(dz.search('saturado'), DeezerUnavailable);
+  assert.equal((await dz.track(55)).title, 'Uno');
+});
+
+test('búsqueda de canciones vía servidor y error amable si Deezer falla', async () => {
+  clock.t = Date.parse('2026-11-25T18:00:00Z');
+  const ok = await req('GET', '/api/songs/search?q=flor');
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.results[0].artist, 'Selena');
+  fakeDeezer.failNext = true;
+  const down = await req('GET', '/api/songs/search?q=flor');
+  assert.equal(down.status, 503);
+  assert.match(down.data.error, /no está disponible/);
+});
+
+test('al elegir del buscador se guardan los datos oficiales de Deezer (no los del navegador)', async () => {
+  const r = await req('POST', '/api/songs', { body: { deezerId: 101, title: '<script>falso</script>', artist: 'Falso', guestName: 'Ana' } });
+  assert.equal(r.status, 201);
+  assert.equal(r.data.song.title, 'Como La Flor');
+  const again = await req('POST', '/api/songs', { body: { deezerId: 101 } });
+  assert.equal(again.data.duplicate, true);
+  const manualSame = await req('POST', '/api/songs', { body: { title: 'como la flor', artist: 'SELENA' } });
+  assert.equal(manualSame.data.duplicate, true, 'la captura manual también suma voto');
+  const bad = await req('POST', '/api/songs', { body: { deezerId: 'abc', title: 'x', artist: 'y' } });
+  assert.equal(bad.status, 400);
+  const top = await req('GET', '/api/songs');
+  const flor = top.data.songs.find((s) => s.title === 'Como La Flor');
+  assert.equal(flor.votes, 3);
+  assert.equal(flor.cover_url, COVER);
+  const list = await admin('GET', '/api/admin/songs');
+  assert.equal(list.data.songs.find((s) => s.title === 'Como La Flor').deezer_id, 101);
+});
+
+test('selector de canciones: solo el día del evento y cerradas', async () => {
+  clock.t = Date.parse('2026-11-25T18:00:00Z'); // antes del día
+  assert.equal((await admin('PUT', '/api/admin/settings', { body: { songsMode: 'eventDay' } })).status, 200);
+  let cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.songs.open, false);
+  assert.equal(cfg.data.songs.reason, 'notYet');
+  let post = await req('POST', '/api/songs', { body: { deezerId: 102 } });
+  assert.equal(post.status, 403);
+  assert.match(post.data.error, /día de la fiesta/);
+
+  clock.t = Date.parse('2026-12-12T15:00:00Z'); // día del evento
+  cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.songs.open, true);
+  post = await req('POST', '/api/songs', { body: { deezerId: 102 } });
+  assert.equal(post.status, 201);
+
+  assert.equal((await admin('PUT', '/api/admin/settings', { body: { songsMode: 'closed' } })).status, 200);
+  cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.songs.reason, 'closed');
+  assert.equal((await req('POST', '/api/songs', { body: { title: 'x', artist: 'y' } })).status, 403);
+
+  assert.equal((await admin('PUT', '/api/admin/settings', { body: { songsMode: 'otro' } })).status, 400);
+  await admin('PUT', '/api/admin/settings', { body: { songsMode: 'open' } });
+  clock.t = Date.parse('2026-11-25T18:00:00Z');
 });

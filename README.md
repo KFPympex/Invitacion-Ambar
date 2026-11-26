@@ -80,6 +80,16 @@ CLOUDINARY_API_SECRET=...
 
 Con `STORAGE_DRIVER=local` las fotos se guardan en `uploads/`, y el servidor necesita un disco persistente.
 
+## 4b. Sugerencias de canciones
+
+- Los invitados **buscan la canción** en el catálogo público de **Deezer** (gratis, sin claves) y la eligen de una
+  lista con portada. Si no aparece, pueden escribirla a mano. No se reproduce audio.
+- El servidor consulta a Deezer y guarda en memoria temporal las búsquedas durante 1 hora. Al guardar, usa los datos
+  oficiales de la canción (no los que manda el navegador). Las peticiones repetidas suman votos.
+- **Panel → Evento → Sugerencias de canciones:** abiertas desde ya hasta que termine la fiesta (recomendado, para
+  que el DJ prepare la lista), solo el día del evento, o cerradas.
+- En **Panel → Canciones** cada canción enlaza a Deezer, y el CSV incluye el enlace para el DJ.
+
 ## 5. Música
 
 El botón de música nunca reproduce nada por sí solo. Por defecto genera en el navegador una melodía ambiental

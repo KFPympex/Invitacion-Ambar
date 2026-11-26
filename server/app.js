@@ -5,13 +5,14 @@ import { openDb } from './db.js';
 import { createSettingsStore } from './settings.js';
 import { createStorage } from './lib/storage.js';
 import { createAuth } from './lib/auth.js';
+import { createDeezer } from './lib/deezer.js';
 import { createRateLimiter } from './lib/rateLimit.js';
 import { HttpError } from './lib/validate.js';
 import { publicRouter, MAX_UPLOAD_MB } from './routes/public.js';
 import { adminRouter } from './routes/admin.js';
 
 function securityHeaders(cfg) {
-  const imgSrc = ["'self'", 'data:', 'blob:'];
+  const imgSrc = ["'self'", 'data:', 'blob:', 'https://cdn-images.dzcdn.net', 'https://e-cdns-images.dzcdn.net'];
   if (cfg.storageDriver === 'cloudinary') imgSrc.push('https://res.cloudinary.com');
   const csp = [
     "default-src 'self'",
@@ -65,6 +66,7 @@ export async function createApp(cfg) {
     settings: createSettingsStore(db),
     storage: cfg.storage || createStorage(cfg),
     auth: createAuth(db, cfg),
+    deezer: cfg.deezer || createDeezer(),
     now: cfg.now || (() => Date.now()),
   };
   const limit = createRateLimiter();

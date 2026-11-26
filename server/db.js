@@ -97,6 +97,16 @@ export function resolveDbUrl(cfg) {
   return { url: pathToFileURL(file).href, remote: false };
 }
 
+/** Cambios de esquema posteriores a la primera versión (seguros de repetir). */
+async function migrate(client) {
+  const cols = toObjects(await client.execute('PRAGMA table_info(songs)')).map((c) => c.name);
+  const add = [];
+  if (!cols.includes('deezer_id')) add.push('ALTER TABLE songs ADD COLUMN deezer_id INTEGER');
+  if (!cols.includes('cover_url')) add.push('ALTER TABLE songs ADD COLUMN cover_url TEXT');
+  add.push('CREATE INDEX IF NOT EXISTS songs_deezer ON songs(deezer_id)');
+  await client.batch(add, 'write');
+}
+
 export async function openDb(cfg) {
   const { url, authToken, remote } = resolveDbUrl(cfg);
   const client = createClient({ url, authToken, intMode: 'number' });
@@ -105,6 +115,7 @@ export async function openDb(cfg) {
     await client.execute('PRAGMA busy_timeout = 5000');
   }
   await client.batch(SCHEMA, 'write');
+  await migrate(client);
 
   const db = wrap(client);
   db.remote = remote;

@@ -203,7 +203,7 @@ function summarizeTimes(t) {
 
 function fillSettings(data) {
   const s = data.settings;
-  for (const k of ['eventDate', 'startTime', 'endDate', 'endTime', 'unlockMode', 'maxCompanionsDefault', 'rsvpDeadline', 'welcomePhrase', 'invitationMessage', 'thanksMessage', 'musicUrl']) {
+  for (const k of ['eventDate', 'startTime', 'endDate', 'endTime', 'unlockMode', 'songsMode', 'maxCompanionsDefault', 'rsvpDeadline', 'welcomePhrase', 'invitationMessage', 'thanksMessage', 'musicUrl']) {
     form.elements[k].value = s[k] ?? '';
   }
   form.elements.rsvpEnabled.checked = s.rsvpEnabled;
@@ -227,6 +227,7 @@ form.addEventListener('submit', async (e) => {
     endDate: f.endDate.value || null,
     endTime: f.endTime.value || null,
     unlockMode: f.unlockMode.value,
+    songsMode: f.songsMode.value,
     maxCompanionsDefault: Number.parseInt(f.maxCompanionsDefault.value, 10),
     rsvpDeadline: f.rsvpDeadline.value || null,
     rsvpEnabled: f.rsvpEnabled.checked,
@@ -397,12 +398,19 @@ loaders.confirmaciones = async () => {
 // ═════════ Canciones ═════════
 loaders.canciones = async () => {
   const { songs } = await call('/api/admin/songs');
-  const head = h('thead', {}, h('tr', {}, ...['Canción', 'Artista', 'Votos', 'Sugerida por', 'Fecha', ''].map((t) => h('th', {}, t))));
+  const head = h('thead', {}, h('tr', {}, ...['', 'Canción', 'Artista', 'Votos', 'Sugerida por', 'Fecha', ''].map((t) => h('th', {}, t))));
   const rows = songs.map((s) =>
     h(
       'tr',
       {},
-      h('td', {}, s.title),
+      h('td', {}, s.cover_url ? h('img', { class: 'song-cover', src: s.cover_url, alt: '', width: 40, height: 40, loading: 'lazy' }) : ''),
+      h(
+        'td',
+        {},
+        s.deezer_id
+          ? h('a', { href: `https://www.deezer.com/track/${s.deezer_id}`, target: '_blank', rel: 'noopener', title: 'Abrir en Deezer' }, s.title)
+          : s.title,
+      ),
       h('td', {}, s.artist),
       h('td', { class: 'num' }, s.votes),
       h('td', {}, s.guest_name || h('span', { class: 'wait' }, 'Anónimo')),
@@ -426,7 +434,7 @@ loaders.canciones = async () => {
       ),
     ),
   );
-  $('#songs-table').replaceChildren(head, h('tbody', {}, ...(rows.length ? rows : [h('tr', {}, h('td', { colspan: 6, class: 'muted' }, 'Aún no hay sugerencias.'))])));
+  $('#songs-table').replaceChildren(head, h('tbody', {}, ...(rows.length ? rows : [h('tr', {}, h('td', { colspan: 7, class: 'muted' }, 'Aún no hay sugerencias.'))])));
 };
 
 // ═════════ Fotografías ═════════

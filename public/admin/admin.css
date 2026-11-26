@@ -164,3 +164,4 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--m
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 .toast.is-error { background: #ffd9d9; color: #4a0b0b; }
 .is-disabled { opacity: .4; pointer-events: none; }
+.song-cover { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; display: block; }
