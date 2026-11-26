@@ -176,7 +176,7 @@ test('calendario .ics y código QR', async () => {
   const ics = await req('GET', '/api/calendar.ics');
   assert.equal(ics.status, 200);
   assert.match(ics.data, /DTSTART:20261212T190000Z/);
-  assert.match(ics.data, /Iglesia del Centro/);
+  assert.match(ics.data, /Parroquia de San Bernardino de Siena/);
   const qr = await req('GET', '/api/qr.svg');
   assert.equal(qr.status, 200);
   assert.match(qr.data, /<svg/);
@@ -458,4 +458,29 @@ test('selector de canciones: solo el día del evento y cerradas', async () => {
   assert.equal((await admin('PUT', '/api/admin/settings', { body: { songsMode: 'otro' } })).status, 400);
   await admin('PUT', '/api/admin/settings', { body: { songsMode: 'open' } });
   clock.t = Date.parse('2026-11-25T18:00:00Z');
+});
+
+test('datos corregidos: nombre, papás y parroquia (y textos ya guardados se actualizan)', async () => {
+  const cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.event.name, 'Ámbar Azul Muñoz Lira');
+  assert.deepEqual(cfg.data.event.parents, ['Josué Muñoz Fuentes', 'Lizbeth Lira Lugo']);
+  assert.equal(cfg.data.venues[0].place, 'Parroquia de San Bernardino de Siena');
+  assert.equal(JSON.stringify(cfg.data).includes('Iglesia del Centro'), false);
+});
+
+test('migración de textos guardados con el nombre anterior de la iglesia', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xv-mig-'));
+  const { openDb } = await import('../server/db.js');
+  let db = await openDb({ dataDir: dir });
+  await db.run('INSERT INTO settings (key, value) VALUES (?, ?)', [
+    'faq',
+    JSON.stringify([{ q: '¿Dónde?', a: 'En la Iglesia del Centro. Te espera Ámbar Muñoz Lira.' }]),
+  ]);
+  db.close();
+  db = await openDb({ dataDir: dir }); // al reabrir se aplica la migración
+  const row = await db.get("SELECT value FROM settings WHERE key = 'faq'");
+  assert.match(row.value, /Parroquia de San Bernardino de Siena/);
+  assert.match(row.value, /Ámbar Azul Muñoz Lira/);
+  db.close();
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); } catch { /* temporal */ }
 });

@@ -1,4 +1,4 @@
-import { $, $$, h, icon, toast, prefersReducedMotion, formatLongDate, formatTime, formatHHMM, splitDuration, pad } from './dom.js';
+import { $, $$, h, icon, toast, store, prefersReducedMotion, formatLongDate, formatTime, formatHHMM, splitDuration, pad } from './dom.js';
 import { api } from './api.js';
 import { computeState } from './state.js';
 import { startSky } from './sky.js';
@@ -45,23 +45,45 @@ function observeReveals() {
   $$('.reveal:not(.is-visible)').forEach((el) => (revealer ? revealer.observe(el) : el.classList.add('is-visible')));
 }
 
-// ───────── Música (sólo con interacción) ─────────
+// ───────── Música ─────────
+// Empieza al tocar «Abrir invitación» (esa interacción permite el audio en los navegadores).
+// Si la persona la silencia, se recuerda su preferencia para la próxima visita.
+const MUTE_KEY = 'xv_music_muted';
 let music = null;
+let pausedByHiding = false;
 const musicBtn = $('#music-toggle');
-musicBtn.addEventListener('click', async () => {
+
+function syncMusicButton(on) {
+  musicBtn.setAttribute('aria-pressed', String(on));
+  musicBtn.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
+}
+
+async function setMusic(on, { quiet = false } = {}) {
   music ||= createMusic(app.config?.musicUrl || '');
   try {
-    const on = await music.toggle();
-    musicBtn.setAttribute('aria-pressed', String(on));
-    musicBtn.setAttribute('aria-label', on ? 'Silenciar música ambiental' : 'Activar música ambiental');
+    if (on) await music.play();
+    else music.pause();
+    syncMusicButton(music.playing);
   } catch {
-    toast('No fue posible reproducir la música en este dispositivo.');
+    syncMusicButton(false);
+    if (!quiet) toast('No fue posible reproducir la música en este dispositivo.');
   }
+}
+
+musicBtn.addEventListener('click', () => {
+  const turnOn = !music?.playing;
+  store.set(MUTE_KEY, !turnOn);
+  setMusic(turnOn);
 });
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && music?.playing) {
+    pausedByHiding = true;
     music.pause();
-    musicBtn.setAttribute('aria-pressed', 'false');
+    syncMusicButton(false);
+  } else if (!document.hidden && pausedByHiding) {
+    pausedByHiding = false;
+    setMusic(true, { quiet: true }); // continúa al regresar a la pestaña
   }
 });
 
@@ -70,6 +92,7 @@ function openInvitation() {
   const body = document.body;
   if (!body.classList.contains('is-intro')) return;
   const quick = prefersReducedMotion();
+  if (!store.get(MUTE_KEY, false)) setMusic(true, { quiet: true });
   body.classList.add('is-opening');
   setTimeout(() => body.classList.add('is-leaving'), quick ? 0 : 1900);
   setTimeout(
@@ -189,16 +212,16 @@ function renderExtras(cfg) {
     const fmt = (iso) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const details = [
       'Una noche bajo las estrellas.',
-      'Ceremonia religiosa: 1:00 PM, Iglesia del Centro, Tasquillo, Hidalgo — https://maps.app.goo.gl/tWM6BHbTmWwa441ZA',
+      'Ceremonia religiosa: 1:00 PM, Parroquia de San Bernardino de Siena, Tasquillo, Hidalgo — https://maps.app.goo.gl/tWM6BHbTmWwa441ZA',
       'Recepción: Salón La Cueva, Tasquillo, Hidalgo — https://maps.app.goo.gl/pKqBsGm8ywGXU7qJ6',
       `Invitación: ${url}`,
     ].join('\n');
     const g = new URL('https://calendar.google.com/calendar/render');
     g.searchParams.set('action', 'TEMPLATE');
-    g.searchParams.set('text', 'Mis XV Años — Ámbar Muñoz Lira');
+    g.searchParams.set('text', 'Mis XV Años — Ámbar Azul Muñoz Lira');
     g.searchParams.set('dates', `${fmt(ev.eventStart)}/${fmt(ev.eventEnd)}`);
     g.searchParams.set('details', details);
-    g.searchParams.set('location', 'Iglesia del Centro, Tasquillo, Hidalgo');
+    g.searchParams.set('location', 'Parroquia de San Bernardino de Siena, Tasquillo, Hidalgo');
     g.searchParams.set('ctz', 'America/Mexico_City');
     $('#cal-google').href = g.toString();
     $('#calendar-actions').hidden = false;
@@ -206,14 +229,14 @@ function renderExtras(cfg) {
   }
 
   // Compartir
-  const msg = `✨🌙 Estás invitado(a) a celebrar los XV años de Ámbar Muñoz Lira — «Una noche bajo las estrellas».${
+  const msg = `✨🌙 Estás invitado(a) a celebrar los XV años de Ámbar Azul Muñoz Lira — «Una noche bajo las estrellas».${
     ev.eventStart ? ` ${formatLongDate(ev.eventStart)}.` : ''
   }\nAbre la invitación aquí: ${url}`;
   $('#share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   if (navigator.share) {
     const btn = $('#share-native');
     btn.hidden = false;
-    btn.onclick = () => navigator.share({ title: 'Mis XV Años · Ámbar Muñoz Lira', text: msg, url }).catch(() => {});
+    btn.onclick = () => navigator.share({ title: 'Mis XV Años · Ámbar Azul Muñoz Lira', text: msg, url }).catch(() => {});
   }
   $('#copy-link').onclick = async () => {
     try {

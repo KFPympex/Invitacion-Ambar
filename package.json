@@ -1,7 +1,7 @@
 {
   "name": "xv-ambar-noche-bajo-las-estrellas",
   "version": "1.0.0",
-  "description": "Una noche bajo las estrellas — Invitación digital interactiva para los XV años de Ámbar Muñoz Lira",
+  "description": "Una noche bajo las estrellas — Invitación digital interactiva para los XV años de Ámbar Azul Muñoz Lira",
   "private": true,
   "type": "module",
   "main": "server/index.js",

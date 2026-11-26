@@ -1,4 +1,4 @@
-# Una noche bajo las estrellas — XV años de Ámbar Muñoz Lira
+# Una noche bajo las estrellas — XV años de Ámbar Azul Muñoz Lira
 
 Invitación digital interactiva: portada con sobre animado, cielo estrellado, cuenta regresiva,
 confirmación de asistencia, sugerencias musicales, galería de fotos que se desbloquea el día del

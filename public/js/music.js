@@ -1,5 +1,5 @@
 /**
- * Música ambiental opcional. Nunca se reproduce sin que la persona lo pida.
+ * Música de la invitación. Empieza al tocar «Abrir invitación» (nunca antes de una interacción).
  * - Si se configuró un archivo (musicUrl), se usa <audio> en bucle.
  * - Si no, se genera en el navegador una pieza ambiental original ("caja de música
  *   estelar") con Web Audio: acordes suaves + destellos tipo campanita. Sin licencias.
@@ -10,19 +10,24 @@ export function createMusic(musicUrl) {
   let engine = null;
 
   async function play() {
-    if (musicUrl) {
-      if (!audioEl) {
-        audioEl = new Audio(musicUrl);
-        audioEl.loop = true;
-        audioEl.preload = 'none';
-        audioEl.volume = 0.55;
+    playing = true; // se marca de inmediato para que un segundo toque la detenga
+    try {
+      if (musicUrl) {
+        if (!audioEl) {
+          audioEl = new Audio(musicUrl);
+          audioEl.loop = true;
+          audioEl.preload = 'auto';
+          audioEl.volume = 0.55;
+        }
+        await audioEl.play();
+      } else {
+        engine ||= createStarlightEngine();
+        await engine.start();
       }
-      await audioEl.play();
-    } else {
-      engine ||= createStarlightEngine();
-      await engine.start();
+    } catch (err) {
+      playing = false;
+      throw err;
     }
-    playing = true;
   }
 
   function pause() {
@@ -40,6 +45,7 @@ export function createMusic(musicUrl) {
       else await play();
       return playing;
     },
+    play,
     pause,
   };
 }

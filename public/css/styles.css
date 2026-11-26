@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   Una noche bajo las estrellas — XV años de Ámbar Muñoz Lira
+   Una noche bajo las estrellas — XV años de Ámbar Azul Muñoz Lira
    Paleta: Moroccan Blue (Pantone 19-4241 TCX ≈ #0F4E67) + plata
    ═══════════════════════════════════════════════════════════════ */
 
@@ -736,3 +736,13 @@ dialog::backdrop { background: rgba(2, 8, 16, .78); backdrop-filter: blur(4px); 
 .songs-list__items li { grid-template-columns: 22px 40px 1fr auto; }
 .songs-list__items li::before { font-size: 1.1rem; }
 .song__cover { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: rgba(15, 78, 103, .5); }
+
+/* ───────── Papás de la quinceañera ───────── */
+.parents { margin: 1.6rem auto 0; padding: 1rem 1.6rem 1.1rem; border-top: 1px solid rgba(201, 210, 219, .22); border-bottom: 1px solid rgba(201, 210, 219, .22); }
+.parents .eyebrow { margin-bottom: .45rem; }
+.parents__names {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .7rem;
+  font-family: var(--f-display); font-size: clamp(1.25rem, 5vw, 1.6rem); font-weight: 500; color: var(--pearl); line-height: 1.3;
+}
+.parents__amp { font-family: var(--f-script); font-size: 1.6em; line-height: 1; color: var(--silver); }
+@media (max-width: 480px) { .parents__names { flex-direction: column; } }

@@ -271,7 +271,7 @@ loaders.invitados = async () => {
   const head = h('thead', {}, h('tr', {}, ...['Invitado', 'Lugares', 'Estado', 'Enlace', ''].map((t) => h('th', {}, t))));
   const rows = guests.map((g) => {
     const link = `${publicUrl}/?i=${g.code}`;
-    const msg = `✨🌙 ${g.name}: estás invitado(a) a los XV años de Ámbar Muñoz Lira — «Una noche bajo las estrellas». Tu invitación (${g.seats} lugar${g.seats > 1 ? 'es' : ''}): ${link}`;
+    const msg = `✨🌙 ${g.name}: estás invitado(a) a los XV años de Ámbar Azul Muñoz Lira — «Una noche bajo las estrellas». Tu invitación (${g.seats} lugar${g.seats > 1 ? 'es' : ''}): ${link}`;
     const status =
       g.attending === null
         ? h('span', { class: 'wait' }, 'Sin respuesta')

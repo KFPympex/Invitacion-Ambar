@@ -104,6 +104,22 @@ async function migrate(client) {
   if (!cols.includes('deezer_id')) add.push('ALTER TABLE songs ADD COLUMN deezer_id INTEGER');
   if (!cols.includes('cover_url')) add.push('ALTER TABLE songs ADD COLUMN cover_url TEXT');
   add.push('CREATE INDEX IF NOT EXISTS songs_deezer ON songs(deezer_id)');
+
+  // Datos del evento corregidos: se actualizan también en los textos ya guardados desde el panel
+  const textFixes = [
+    ['Iglesia del Centro', 'Parroquia de San Bernardino de Siena'],
+    ['Ámbar Muñoz Lira', 'Ámbar Azul Muñoz Lira'],
+    [
+      'Con la bendición de Dios y el amor de mi familia, tengo el honor',
+      'Con la bendición de Dios y el amor de mis papás, tengo el honor',
+    ],
+  ];
+  for (const [from, to] of textFixes) {
+    add.push({
+      sql: 'UPDATE settings SET value = REPLACE(value, ?, ?) WHERE instr(value, ?) > 0', // `to` nunca contiene `from`: es idempotente
+      args: [from, to, from],
+    });
+  }
   await client.batch(add, 'write');
 }
 

@@ -4,16 +4,17 @@ import { HttpError, cleanText } from './lib/validate.js';
 
 /** Datos confirmados del evento (no editables desde el panel). */
 export const EVENT = {
-  name: 'Ámbar Muñoz Lira',
+  name: 'Ámbar Azul Muñoz Lira',
   title: 'Mis XV Años',
   theme: 'Una noche bajo las estrellas',
+  parents: ['Josué Muñoz Fuentes', 'Lizbeth Lira Lugo'],
 };
 
 export const VENUES = [
   {
     id: 'ceremonia',
     kind: 'Ceremonia religiosa',
-    place: 'Iglesia del Centro',
+    place: 'Parroquia de San Bernardino de Siena',
     location: 'Tasquillo, Hidalgo',
     time: '13:00',
     mapsUrl: 'https://maps.app.goo.gl/tWM6BHbTmWwa441ZA',
@@ -43,7 +44,7 @@ export const DEFAULT_SETTINGS = {
   uploadsEnabled: true,
   songsMode: 'open', // 'open' (desde ya hasta el fin) | 'eventDay' (solo el día del evento) | 'closed'
   timeline: [
-    { id: 't1', time: '13:00', title: 'Ceremonia religiosa', detail: 'Iglesia del Centro, Tasquillo, Hidalgo' },
+    { id: 't1', time: '13:00', title: 'Ceremonia religiosa', detail: 'Parroquia de San Bernardino de Siena, Tasquillo, Hidalgo' },
     { id: 't2', time: null, title: 'Recepción', detail: 'Salón La Cueva, Tasquillo, Hidalgo' },
     { id: 't3', time: null, title: 'Entrada de la quinceañera', detail: '' },
     { id: 't4', time: null, title: 'Vals', detail: '' },
@@ -54,7 +55,7 @@ export const DEFAULT_SETTINGS = {
   faq: [
     {
       q: '¿A qué hora comienza la celebración?',
-      a: 'La ceremonia religiosa es a la 1:00 PM en la Iglesia del Centro de Tasquillo, Hidalgo. Después nos trasladaremos a la recepción en el Salón La Cueva.',
+      a: 'La ceremonia religiosa es a la 1:00 PM en la Parroquia de San Bernardino de Siena de Tasquillo, Hidalgo. Después nos trasladaremos a la recepción en el Salón La Cueva.',
     },
     {
       q: '¿Cómo confirmo mi asistencia?',
@@ -71,7 +72,7 @@ export const DEFAULT_SETTINGS = {
   ],
   welcomePhrase: 'Hay noches que se quedan para siempre en el corazón. Me encantaría que esta fuera una de ellas.',
   invitationMessage:
-    'Con la bendición de Dios y el amor de mi familia, tengo el honor de invitarte a celebrar conmigo una noche muy especial: mis quince años.',
+    'Con la bendición de Dios y el amor de mis papás, tengo el honor de invitarte a celebrar conmigo una noche muy especial: mis quince años.',
   thanksMessage:
     'Gracias por acompañarme en esta noche bajo las estrellas. Cada abrazo, cada baile y cada sonrisa ahora brilla entre mis recuerdos más bonitos.',
   musicUrl: '',

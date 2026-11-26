@@ -447,7 +447,7 @@ export function buildIcs(times, url) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//XV Ambar Munoz Lira//Invitacion//ES',
+    'PRODID:-//XV Ambar Azul Munoz Lira//Invitacion//ES',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
