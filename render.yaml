@@ -1,0 +1,35 @@
+# Despliegue en Render (plan gratuito). Render lee este archivo con "New → Blueprint".
+# Las variables marcadas con sync: false se capturan en el panel de Render (no se guardan aquí).
+services:
+  - type: web
+    name: xv-ambar
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: STORAGE_DRIVER
+        value: cloudinary
+      - key: CLOUDINARY_FOLDER
+        value: xv-ambar
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

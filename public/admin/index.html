@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel · XV Ámbar Muñoz Lira</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+  <!-- ═════════ Inicio de sesión ═════════ -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="card login__card" novalidate>
+      <p class="eyebrow">Panel privado</p>
+      <h1 class="title">XV de Ámbar</h1>
+      <p class="muted">Ingresa la contraseña de administración.</p>
+      <label class="field">
+        <span>Contraseña</span>
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </label>
+      <p class="error" id="login-error" role="alert"></p>
+      <button type="submit" class="btn btn--primary btn--block">Entrar</button>
+      <a class="link" href="/">← Volver a la invitación</a>
+    </form>
+  </main>
+
+  <!-- ═════════ Panel ═════════ -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Panel de administración</p>
+        <h1 class="title title--sm">Una noche bajo las estrellas</h1>
+      </div>
+      <div class="topbar__actions">
+        <a class="btn btn--ghost" href="/" target="_blank" rel="noopener">Ver invitación</a>
+        <button type="button" class="btn btn--ghost" id="logout">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+      <button role="tab" class="tab" data-tab="resumen" aria-selected="true">Resumen</button>
+      <button role="tab" class="tab" data-tab="evento" aria-selected="false">Evento</button>
+      <button role="tab" class="tab" data-tab="invitados" aria-selected="false">Invitados</button>
+      <button role="tab" class="tab" data-tab="confirmaciones" aria-selected="false">Confirmaciones</button>
+      <button role="tab" class="tab" data-tab="canciones" aria-selected="false">Canciones</button>
+      <button role="tab" class="tab" data-tab="fotos" aria-selected="false">Fotografías <span class="badge" id="badge-photos" hidden></span></button>
+    </nav>
+
+    <main class="content">
+      <!-- RESUMEN -->
+      <section class="tabpanel" id="tab-resumen" role="tabpanel">
+        <div class="card state-card" id="state-card"></div>
+        <div class="stats" id="stats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="h2">Vista previa por fase</h2>
+            <p class="muted">Abre la invitación simulando cada momento del evento (sólo visible para administradores).</p>
+            <div class="row-wrap" id="preview-links">
+              <a class="btn btn--ghost" target="_blank" rel="noopener" href="/?sim=before">Antes del evento</a>
+              <a class="btn btn--ghost" target="_blank" rel="noopener" href="/?sim=today">Día del evento</a>
+              <a class="btn btn--ghost" target="_blank" rel="noopener" href="/?sim=live">Evento en curso</a>
+              <a class="btn btn--ghost" target="_blank" rel="noopener" href="/?sim=after">Después del evento</a>
+            </div>
+            <p class="hint" id="preview-hint" hidden>Configura primero la fecha del evento para usar la vista previa.</p>
+          </div>
+          <div class="card">
+            <h2 class="h2">Últimas confirmaciones</h2>
+            <ul class="recent" id="recent"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- EVENTO -->
+      <section class="tabpanel" id="tab-evento" role="tabpanel" hidden>
+        <form id="settings-form" novalidate>
+          <div class="card">
+            <h2 class="h2">Fecha y hora</h2>
+            <p class="muted">Todas las horas se interpretan en hora del centro de México (America/Mexico_City).</p>
+            <div class="form-grid">
+              <label class="field"><span>Fecha del evento</span><input type="date" name="eventDate"></label>
+              <label class="field"><span>Hora de la ceremonia</span><input type="time" name="startTime" required></label>
+              <label class="field"><span>Fecha de cierre <small>(opcional)</small></span><input type="date" name="endDate"></label>
+              <label class="field"><span>Hora de cierre <small>(opcional)</small></span><input type="time" name="endTime"></label>
+              <label class="field"><span>Desbloqueo de la galería</span>
+                <select name="unlockMode">
+                  <option value="eventDay">Desde las 00:00 del día del evento</option>
+                  <option value="eventStart">A la hora de la ceremonia</option>
+                </select>
+              </label>
+            </div>
+            <p class="hint" id="times-summary"></p>
+          </div>
+
+          <div class="card">
+            <h2 class="h2">Confirmaciones y fotografías</h2>
+            <div class="form-grid">
+              <label class="field"><span>Acompañantes permitidos sin enlace personal</span><input type="number" name="maxCompanionsDefault" min="0" max="10" step="1"></label>
+              <label class="field"><span>Fecha límite para confirmar <small>(opcional)</small></span><input type="date" name="rsvpDeadline"></label>
+              <label class="switch"><input type="checkbox" name="rsvpEnabled"><span>Recibir confirmaciones</span></label>
+              <label class="switch"><input type="checkbox" name="uploadsEnabled"><span>Permitir subir fotografías (cuando la galería esté desbloqueada)</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="h2">Textos</h2>
+            <label class="field"><span>Frase de bienvenida (portada)</span><textarea name="welcomePhrase" rows="2" maxlength="240"></textarea></label>
+            <label class="field"><span>Mensaje de invitación</span><textarea name="invitationMessage" rows="3" maxlength="600"></textarea></label>
+            <label class="field"><span>Mensaje de agradecimiento</span><textarea name="thanksMessage" rows="3" maxlength="600"></textarea></label>
+            <label class="field"><span>Música ambiental <small>(opcional: /audio/archivo.mp3 o URL https; vacío = melodía generada)</small></span><input type="text" name="musicUrl" maxlength="300" placeholder="/audio/musica.mp3"></label>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <h2 class="h2">Programa de la celebración</h2>
+              <button type="button" class="btn btn--ghost btn--sm" id="add-timeline">+ Agregar actividad</button>
+            </div>
+            <p class="muted">Deja la hora vacía para mostrarla como «Horario por definir». Las horas anteriores a la ceremonia se consideran del día siguiente (después de medianoche).</p>
+            <ol class="editor" id="timeline-editor"></ol>
+          </div>
+
+          <div class="card">
+            <div class="card__head">
+              <h2 class="h2">Preguntas frecuentes</h2>
+              <button type="button" class="btn btn--ghost btn--sm" id="add-faq">+ Agregar pregunta</button>
+            </div>
+            <ol class="editor" id="faq-editor"></ol>
+          </div>
+
+          <div class="savebar">
+            <p class="error" id="settings-error" role="alert"></p>
+            <button type="submit" class="btn btn--primary">Guardar cambios</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- INVITADOS -->
+      <section class="tabpanel" id="tab-invitados" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="h2">Invitaciones personalizadas</h2>
+          <p class="muted">Cada invitado o familia recibe un enlace único con sus lugares asignados (incluye a la persona invitada). Así se limita el número de acompañantes y se evitan registros duplicados.</p>
+          <form id="guest-form" class="inline-form" novalidate>
+            <label class="field grow"><span>Nombre del invitado o familia</span><input type="text" name="name" maxlength="80" required placeholder="Ej. Familia Hernández"></label>
+            <label class="field"><span>Lugares</span><input type="number" name="seats" min="1" max="20" value="2" required></label>
+            <button type="submit" class="btn btn--primary">Agregar</button>
+          </form>
+          <p class="error" id="guest-error" role="alert"></p>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2 class="h2">Lista de invitados</h2><span class="muted" id="guests-summary"></span></div>
+          <div class="table-wrap"><table class="table" id="guests-table"></table></div>
+        </div>
+      </section>
+
+      <!-- CONFIRMACIONES -->
+      <section class="tabpanel" id="tab-confirmaciones" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card__head">
+            <h2 class="h2">Confirmaciones recibidas</h2>
+            <a class="btn btn--ghost btn--sm" href="/api/admin/rsvps.csv" download>Descargar CSV</a>
+          </div>
+          <p class="muted" id="rsvps-summary"></p>
+          <div class="row-wrap filters" id="rsvp-filters">
+            <button type="button" class="chip is-active" data-filter="all">Todas</button>
+            <button type="button" class="chip" data-filter="yes">Asisten</button>
+            <button type="button" class="chip" data-filter="no">No asisten</button>
+          </div>
+          <div class="table-wrap"><table class="table" id="rsvps-table"></table></div>
+        </div>
+      </section>
+
+      <!-- CANCIONES -->
+      <section class="tabpanel" id="tab-canciones" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card__head">
+            <h2 class="h2">Sugerencias musicales para el DJ</h2>
+            <a class="btn btn--ghost btn--sm" href="/api/admin/songs.csv" download>Descargar CSV</a>
+          </div>
+          <div class="table-wrap"><table class="table" id="songs-table"></table></div>
+        </div>
+      </section>
+
+      <!-- FOTOS -->
+      <section class="tabpanel" id="tab-fotos" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card__head">
+            <h2 class="h2">Moderación de fotografías</h2>
+            <span class="muted" id="photos-storage"></span>
+          </div>
+          <div class="row-wrap filters" id="photo-filters">
+            <button type="button" class="chip is-active" data-status="pending">Pendientes</button>
+            <button type="button" class="chip" data-status="approved">Aprobadas</button>
+            <button type="button" class="chip" data-status="rejected">Rechazadas</button>
+            <button type="button" class="chip" data-status="all">Todas</button>
+          </div>
+          <div class="bulk" id="bulk">
+            <label class="switch"><input type="checkbox" id="select-all"><span>Seleccionar todas</span></label>
+            <span class="muted" id="selected-count">0 seleccionadas</span>
+            <button type="button" class="btn btn--ghost btn--sm" data-bulk="approved">Aprobar</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-bulk="rejected">Rechazar</button>
+            <button type="button" class="btn btn--danger btn--sm" data-bulk="delete">Eliminar</button>
+          </div>
+          <div class="photo-grid" id="photo-grid"></div>
+          <p class="muted empty" id="photos-empty" hidden>No hay fotografías en esta categoría.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

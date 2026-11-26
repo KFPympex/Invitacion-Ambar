@@ -1,0 +1,22 @@
+{
+  "name": "xv-ambar-noche-bajo-las-estrellas",
+  "version": "1.0.0",
+  "description": "Una noche bajo las estrellas — Invitación digital interactiva para los XV años de Ámbar Muñoz Lira",
+  "private": true,
+  "type": "module",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch-path=server --watch-path=public server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4"
+  }
+}
