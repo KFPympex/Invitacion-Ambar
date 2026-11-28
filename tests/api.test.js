@@ -620,3 +620,31 @@ test('keep-alive: en pausa no visita y al encender sí', async () => {
   ka.stop();
   assert.ok(calls.length >= 1, 'encendido sí visita');
 });
+
+// ─────────────── Fotos de Ámbar y privacidad ───────────────
+test('fotos de Ámbar: visibles por defecto, se pueden ocultar y no se indexan en buscadores', async () => {
+  let cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.memories, true);
+  const img = await fetch(`${base}/assets/ambar/ambar-01_t.jpg`);
+  assert.equal(img.status, 200);
+  assert.match(img.headers.get('x-robots-tag'), /noindex/);
+  const page = await req('GET', '/');
+  assert.match(page.data, /<meta name="robots" content="noindex/);
+
+  const login = await req('POST', '/api/admin/login', { body: { password: PASSWORD } });
+  adminCookie = login.headers.get('set-cookie').split(';')[0];
+  assert.equal((await admin('PUT', '/api/admin/settings', { body: { memoriesEnabled: false } })).status, 200);
+  cfg = await req('GET', '/api/config');
+  assert.equal(cfg.data.memories, false);
+  await admin('PUT', '/api/admin/settings', { body: { memoriesEnabled: true } });
+});
+
+test('las fotos publicadas de Ámbar no traen metadatos (EXIF/GPS)', () => {
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'public', 'assets', 'ambar');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.jpg'));
+  assert.ok(files.length >= 8);
+  for (const f of files) {
+    const buf = fs.readFileSync(path.join(dir, f));
+    assert.ok(!buf.includes(Buffer.from('Exif\0\0')), `${f} sin EXIF`);
+  }
+});

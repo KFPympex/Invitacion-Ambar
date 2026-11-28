@@ -77,6 +77,11 @@ export async function createApp(cfg) {
   app.set('trust proxy', cfg.trustProxy);
   app.use(securityHeaders(cfg));
   app.use(sameOriginWrites);
+  // Invitación privada: que los buscadores no indexen la página ni las fotos (incluye fotos de una menor)
+  app.use((req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow, noimageindex');
+    next();
+  });
   app.use('/api', express.json({ limit: '64kb' }));
 
   app.use('/api', publicRouter(ctx, limit));

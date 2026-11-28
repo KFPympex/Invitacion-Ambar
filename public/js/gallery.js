@@ -67,6 +67,12 @@ export async function optimize(file) {
 }
 
 // ───────── Visor a pantalla completa ─────────
+let sharedLightbox = null;
+/** Un solo visor para toda la página (galería de invitados y fotos de Ámbar). */
+export function getLightbox() {
+  return (sharedLightbox ||= createLightbox());
+}
+
 function createLightbox() {
   const dlg = $('#lightbox');
   const img = $('#lightbox-img');
@@ -79,8 +85,9 @@ function createLightbox() {
     index = (i + items.length) % items.length;
     const p = items[index];
     img.src = p.url;
-    img.alt = p.uploader_name ? `Fotografía compartida por ${p.uploader_name}` : 'Fotografía compartida por un invitado';
-    cap.textContent = [p.uploader_name ? `✦ ${p.uploader_name}` : '', `${index + 1} / ${items.length}`].filter(Boolean).join('   ·   ');
+    img.alt = p.alt || (p.uploader_name ? `Fotografía compartida por ${p.uploader_name}` : 'Fotografía compartida por un invitado');
+    const label = p.caption || (p.uploader_name ? `✦ ${p.uploader_name}` : '');
+    cap.textContent = [label, `${index + 1} / ${items.length}`].filter(Boolean).join('   ·   ');
     // precarga de la siguiente
     const next = items[(index + 1) % items.length];
     if (next) new Image().src = next.url;
@@ -131,7 +138,7 @@ export function initGallery(app) {
   const more = $('#gallery-more');
   const count = $('#gallery-count');
   const cta = $('#gallery-cta');
-  const lightbox = createLightbox();
+  const lightbox = getLightbox();
   const token = ownerToken();
 
   let approved = [];

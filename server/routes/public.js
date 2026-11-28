@@ -104,6 +104,7 @@ export function publicRouter(ctx, limit) {
       timeline: timelineWithInstants(c.s),
       faq: c.s.faq,
       sections: publicSections(c.s),
+      memories: c.s.memoriesEnabled !== false,
       texts: {
         welcomePhrase: c.s.welcomePhrase,
         invitationMessage: c.s.invitationMessage,

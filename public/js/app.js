@@ -7,6 +7,7 @@ import { initRsvp } from './forms.js';
 import { initSongs } from './songs.js';
 import { initGallery } from './gallery.js';
 import { starBurst } from './fx.js';
+import { initMemories } from './memories.js';
 
 document.documentElement.classList.add('js');
 
@@ -404,7 +405,7 @@ function tick() {
   if (state.phase === 'live' && Date.now() % 60000 < 1000) highlightTimeline('live');
 }
 
-let rsvp, gallery, songs;
+let rsvp, gallery, songs, memories;
 
 async function loadConfig() {
   const qs = new URLSearchParams();
@@ -425,6 +426,7 @@ async function refreshConfig() {
     renderTimeline(cfg);
     renderFaq(cfg);
     renderSections(cfg);
+    memories.apply(cfg);
     renderExtras(cfg);
     rsvp.apply(cfg);
     const state = computeState(cfg.event, app.now());
@@ -440,12 +442,14 @@ async function init() {
   rsvp = initRsvp(app);
   gallery = initGallery(app);
   songs = initSongs();
+  memories = initMemories();
   try {
     const cfg = await loadConfig();
     renderTexts(cfg);
     renderTimeline(cfg);
     renderFaq(cfg);
     renderSections(cfg);
+    memories.apply(cfg);
     renderExtras(cfg);
     rsvp.apply(cfg);
     if (cfg.simulated) {

@@ -889,3 +889,40 @@ body { font-weight: 400; font-size: 1.0625rem; }
 
 /* ── Lluvia de estrellas ── */
 .burst-star { position: fixed; z-index: 95; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none; color: #eef2f6; fill: currentColor; filter: drop-shadow(0 0 6px rgba(220, 235, 250, .9)); }
+
+/* ───────── «Así llega Ámbar a sus XV»: carrusel tipo polaroid ───────── */
+.section--memories { max-width: none; padding-left: 0; padding-right: 0; }
+.section--memories .section__head { padding: 0 1rem; }
+.memories { position: relative; max-width: 1180px; margin: 0 auto; }
+.memories__track {
+  list-style: none; margin: 0; padding: 1.4rem max(1.25rem, calc((100vw - 1100px) / 2)) 2rem;
+  display: flex; gap: 1.25rem; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.memories__track::-webkit-scrollbar { display: none; }
+.memory { flex: none; width: min(64vw, 250px); scroll-snap-align: center; transform: rotate(-2.2deg); transition: transform .5s var(--ease); }
+.memory:nth-child(even) { transform: rotate(2.2deg) translateY(10px); }
+.memory:hover { transform: rotate(0) translateY(-4px); }
+.memory__frame {
+  display: block; width: 100%; padding: .65rem .65rem 0; border: 0; border-radius: 6px; cursor: zoom-in; text-align: center;
+  background: linear-gradient(170deg, #fbfaf7 0%, #e8ecf0 100%);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .75), 0 0 0 1px rgba(201, 210, 219, .55), inset 0 0 0 1px rgba(255, 255, 255, .8);
+}
+.memory__frame img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 2px; background: #cfd6dd; filter: saturate(.92) contrast(1.02); }
+.memory__caption {
+  display: block; padding: .45rem .2rem .55rem; min-height: 2.6rem;
+  font-family: var(--f-script); font-size: 1.45rem; line-height: 1.2; color: var(--moroccan);
+}
+.memory--end { display: flex; align-items: center; transform: none !important; }
+.memory__end {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; width: 100%; aspect-ratio: 3 / 4.6;
+  padding: 1rem; border-radius: 8px; border: 1px dashed rgba(201, 210, 219, .45); text-align: center;
+  font-family: var(--f-display); font-size: 1.3rem; font-style: italic; color: var(--pearl);
+}
+.memory__end .script { font-style: normal; font-size: 2rem; }
+.memory__end-star { font-style: normal; font-size: 1.2rem; color: var(--silver-hi); animation: twinkle 3s ease-in-out infinite; }
+.memories__nav { position: absolute; top: 45%; z-index: 2; display: none; }
+.memories__prev { left: .5rem; } .memories__next { right: .5rem; }
+.memories__nav:disabled { opacity: .3; cursor: default; }
+@media (min-width: 900px) and (hover: hover) { .memories__nav { display: inline-grid; } }

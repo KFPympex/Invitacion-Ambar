@@ -42,6 +42,7 @@ export const DEFAULT_SETTINGS = {
   rsvpEnabled: true,
   rsvpDeadline: null,
   uploadsEnabled: true,
+  memoriesEnabled: true, // galería «Así llega Ámbar a sus XV»
   songsMode: 'open', // 'open' (desde ya hasta el fin) | 'eventDay' (solo el día del evento) | 'closed'
   // Secciones opcionales: vacías y desactivadas hasta que la familia las llene en el panel
   dressCode: { enabled: false, text: '', swatch: false },
@@ -239,6 +240,7 @@ export function validateSettingsPatch(body) {
   }
   if ('rsvpEnabled' in body) p.rsvpEnabled = bool(body.rsvpEnabled, 'Confirmaciones');
   if ('uploadsEnabled' in body) p.uploadsEnabled = bool(body.uploadsEnabled, 'Subida de fotos');
+  if ('memoriesEnabled' in body) p.memoriesEnabled = bool(body.memoriesEnabled, 'Fotos de Ámbar');
   if ('dressCode' in body) {
     const d = body.dressCode || {};
     p.dressCode = {

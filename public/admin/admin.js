@@ -281,6 +281,7 @@ function fillSettings(data) {
   }
   form.elements.rsvpEnabled.checked = s.rsvpEnabled;
   form.elements.uploadsEnabled.checked = s.uploadsEnabled;
+  form.elements.memoriesEnabled.checked = s.memoriesEnabled !== false;
   timeline = structuredClone(s.timeline);
   faq = structuredClone(s.faq);
   renderTimelineEditor();
@@ -324,6 +325,7 @@ form.addEventListener('submit', async (e) => {
     rsvpDeadline: f.rsvpDeadline.value || null,
     rsvpEnabled: f.rsvpEnabled.checked,
     uploadsEnabled: f.uploadsEnabled.checked,
+    memoriesEnabled: f.memoriesEnabled.checked,
     welcomePhrase: f.welcomePhrase.value,
     invitationMessage: f.invitationMessage.value,
     thanksMessage: f.thanksMessage.value,
