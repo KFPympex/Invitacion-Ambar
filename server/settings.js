@@ -7,7 +7,7 @@ export const EVENT = {
   name: 'Ámbar Azul Muñoz Lira',
   title: 'Mis XV Años',
   theme: 'Una noche bajo las estrellas',
-  parents: ['Josué Muñoz Fuentes', 'Lizbeth Lira Lugo'],
+  parents: ['Lizbeth Lira Lugo', 'Josué Muñoz Fuentes'],
 };
 
 export const VENUES = [

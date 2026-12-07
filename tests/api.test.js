@@ -463,7 +463,7 @@ test('selector de canciones: solo el día del evento y cerradas', async () => {
 test('datos corregidos: nombre, papás y parroquia (y textos ya guardados se actualizan)', async () => {
   const cfg = await req('GET', '/api/config');
   assert.equal(cfg.data.event.name, 'Ámbar Azul Muñoz Lira');
-  assert.deepEqual(cfg.data.event.parents, ['Josué Muñoz Fuentes', 'Lizbeth Lira Lugo']);
+  assert.deepEqual(cfg.data.event.parents, ['Lizbeth Lira Lugo', 'Josué Muñoz Fuentes']);
   assert.equal(cfg.data.venues[0].place, 'Parroquia de San Bernardino de Siena');
   assert.equal(JSON.stringify(cfg.data).includes('Iglesia del Centro'), false);
 });
