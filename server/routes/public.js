@@ -393,7 +393,9 @@ export function publicRouter(ctx, limit) {
   });
 
   r.get('/qr.svg', async (req, res) => {
-    const svg = await QRCode.toString(baseUrl(ctx, req) + '/', {
+    // ?s=galeria: tarjetas de las mesas, lleva directo a subir fotografías
+    const anchor = req.query.s === 'galeria' ? '#galeria' : '';
+    const svg = await QRCode.toString(`${baseUrl(ctx, req)}/${anchor}`, {
       type: 'svg',
       margin: 1,
       errorCorrectionLevel: 'M',

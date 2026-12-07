@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tarjetas para las mesas · XV de Ámbar</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap">
+  <link rel="stylesheet" href="/css/tarjetas.css">
+  <script type="module" src="/js/tarjetas.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <h1>Tarjetas para las mesas</h1>
+    <p>Salen 4 por hoja tamaño carta. Imprime en cartulina, al 100% de escala, y recorta por las líneas punteadas.</p>
+    <p class="warn" id="local-warning" hidden>Estás en tu computadora: este código QR no funcionará en los celulares. Abre esta página desde el sitio publicado antes de imprimir.</p>
+    <button type="button" id="print">Imprimir</button>
+  </header>
+
+  <main class="sheet" id="sheet">
+    <article class="card">
+      <div class="frame">
+        <p class="eyebrow">Mis XV años</p>
+        <p class="name">Ámbar Azul</p>
+        <p class="title">Ayúdame a guardar esta noche</p>
+        <img class="qr" src="/api/qr.svg?s=galeria" width="200" height="200" alt="Código QR para subir fotografías">
+        <ol class="steps">
+          <li>Escanea el código con tu cámara</li>
+          <li>Toca «Abrir invitación»</li>
+          <li>Sube tus fotos de la fiesta</li>
+        </ol>
+        <p class="stars" aria-hidden="true">✦ ☾ ✦</p>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
