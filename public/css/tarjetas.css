@@ -8,15 +8,25 @@ body { font-family: 'Montserrat', system-ui, sans-serif; background: #dfe5ea; co
 .toolbar button { font: 600 .85rem 'Montserrat', sans-serif; padding: .7rem 1.8rem; border: 0; border-radius: 99px; background: #0f4e67; color: #fff; cursor: pointer; }
 .warn { background: #fff3cd; color: #6b4e00; padding: .6rem 1rem; border-radius: 8px; }
 
+.styles { border: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; justify-content: center; }
+.styles legend { font-weight: 600; margin: 0 auto .3rem; }
+.styles label { cursor: pointer; }
+
 .sheet { width: 8.5in; height: 10.95in; margin: 0 auto 2rem; background: #fff; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
 .card { padding: .22in; border: 1px dashed #b8c2cc; display: flex; min-height: 0; }
-.frame { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .08in; padding: .15in; border: 2px solid #0f4e67; outline: 1px solid #9aa8b5; outline-offset: -7px; border-radius: 12px; }
+.frame { position: relative; overflow: hidden; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .08in; padding: .15in; border: 2px solid #0f4e67; border-radius: 12px; }
+/* El cielo es una imagen (no un fondo) para que siempre se imprima */
+.sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.frame > :not(.sky) { position: relative; }
+.frame::after { content: ''; position: absolute; inset: 5px; border: 1px solid #9aa8b5; border-radius: 8px; }
 .eyebrow { font-size: 8.5pt; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: #5b6b78; }
 .name { font: 400 34pt/1.15 'Pinyon Script', cursive; color: #0f4e67; }
 .title { font: 600 14pt/1.2 'Cormorant Garamond', serif; }
-.qr { width: 1.9in; height: 1.9in; margin: .06in 0; }
+.qr { width: 1.95in; height: 1.95in; margin: .06in 0; padding: .08in; background: #fff; border-radius: 10px; }
 .steps { list-style-position: inside; font-size: 8.5pt; line-height: 1.7; }
-.stars { color: #0f4e67; letter-spacing: .4em; font-size: 11pt; }
+.is-noche .frame { color: #fff; }
+.is-noche .eyebrow { color: #c9d2db; }
+.is-noche .name { color: #fff; }
 
 @media screen and (max-width: 8.5in) { .sheet { zoom: .44; } }
 @media print {

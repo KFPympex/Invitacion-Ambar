@@ -14,12 +14,18 @@
     <h1>Tarjetas para las mesas</h1>
     <p>Salen 4 por hoja tamaño carta. Imprime en cartulina, al 100% de escala, y recorta por las líneas punteadas.</p>
     <p class="warn" id="local-warning" hidden>Estás en tu computadora: este código QR no funcionará en los celulares. Abre esta página desde el sitio publicado antes de imprimir.</p>
+    <fieldset class="styles">
+      <legend>Diseño</legend>
+      <label><input type="radio" name="style" value="noche" checked> Noche estrellada</label>
+      <label><input type="radio" name="style" value="clara"> Fondo blanco (gasta menos tinta)</label>
+    </fieldset>
     <button type="button" id="print">Imprimir</button>
   </header>
 
-  <main class="sheet" id="sheet">
+  <main class="sheet is-noche" id="sheet">
     <article class="card">
       <div class="frame">
+        <img class="sky" src="/assets/tarjeta-noche.svg" alt="">
         <p class="eyebrow">Mis XV años</p>
         <p class="name">Ámbar Azul</p>
         <p class="title">Ayúdame a guardar esta noche</p>
@@ -29,7 +35,6 @@
           <li>Toca «Abrir invitación»</li>
           <li>Sube tus fotos de la fiesta</li>
         </ol>
-        <p class="stars" aria-hidden="true">✦ ☾ ✦</p>
       </div>
     </article>
   </main>
